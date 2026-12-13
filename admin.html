@@ -1,0 +1,639 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Oris Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;600;800&display=swap">
+<style>
+/* Layout: phone-first single column, sticky header, cards for orders and products, bottom tab bar.
+   Same walnut, cashew and black garlic palette as the shop. */
+:root{--bg:#f5ecdd;--surface:#fffaf2;--ink:#2b1c12;--mute:#7b6550;--line:#e6d6bd;--accent:#6e3f1e;--accent-ink:#fff7ea;--soft:#efe0c8;
+--ok:#2f7d4f;--ok-bg:#e1f1e3;--bad:#b3362f;--bad-bg:#f9e4df;--warn:#8a5b00;--warn-bg:#fbebc4;--info:#2b5a8a;--info-bg:#e0ebf6;
+--display:"Bricolage Grotesque","Inter",system-ui,sans-serif;--font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;
+--ok:#6fcf97;--ok-bg:#16301f;--bad:#ff9a8f;--bad-bg:#3d1b18;--warn:#f2c35a;--warn-bg:#3d3112;--info:#8fb4de;--info-bg:#1b2b3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;
+--ok:#6fcf97;--ok-bg:#16301f;--bad:#ff9a8f;--bad-bg:#3d1b18;--warn:#f2c35a;--warn-bg:#3d3112;--info:#8fb4de;--info-bg:#1b2b3d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+.app{max-width:720px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding-block:14px 10px}
+header h1{font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:-.4px}header h1 span{color:var(--accent)}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:600;color:var(--ink);background:var(--soft);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);color:var(--accent-ink)}
+.del{background:var(--bad-bg);color:var(--bad)}
+.pri:disabled,button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);min-height:44px}
+label{font-size:12px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.top b{font-size:15px}.sub{font-size:12px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft);color:var(--accent);white-space:nowrap}
+.pill.Pending{background:var(--warn-bg);color:var(--warn)}.pill.Confirmed{background:var(--info-bg);color:var(--info)}.pill.Shipped{background:var(--info-bg);color:var(--info)}
+.pill.Delivered{background:var(--ok-bg);color:var(--ok)}.pill.Cancelled{background:var(--bad-bg);color:var(--bad)}
+.lines{font-size:14px;display:flex;flex-direction:column;gap:2px}
+.pay{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pay code{font:600 15px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.5px;word-break:break-all}
+.copyrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.copy{min-height:34px;padding:5px 10px;font-size:13px;background:var(--surface)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button,.actions .btn{flex:1 1 130px}
+a.tel{color:var(--accent);font-weight:600;text-decoration:none}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.prow{display:flex;gap:12px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none;background:var(--soft);display:grid;place-items:center;font-size:30px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .art{width:100%;height:100%;display:grid;place-items:center}.thumb svg{width:70%;height:70%}
+.photos{display:flex;gap:8px;overflow-x:auto;padding-block:2px}
+.ph{position:relative;flex:none;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .rm{position:absolute;top:3px;right:3px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:13px}
+.ph .rm.armed{width:auto;padding:0 9px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px}
+.ph .cv{position:absolute;left:3px;bottom:3px;min-height:0;padding:2px 8px;font-size:11px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-weight:600}
+.ph .cv.on{background:var(--accent);color:var(--accent-ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat small{color:var(--mute);display:block}.stat b{font-family:var(--display);font-size:27px;font-variant-numeric:tabular-nums}
+.stat.attn{border-color:var(--warn)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);z-index:25;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav button{background:none;border-radius:0;flex-direction:column;gap:0;min-height:58px;color:var(--mute);font-size:13px}
+nav button[aria-current="page"]{color:var(--accent)}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
+.login{max-width:360px;margin:56px auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px}.msg.err{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.hint{font-size:13px;color:var(--mute)}
+h2{font-family:var(--display);font-size:18px;margin-block:6px 2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(92vw,520px);z-index:50;padding:12px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.toast.ok{background:var(--ok-bg);color:var(--ok)}.toast.err{background:var(--bad-bg);color:var(--bad)}
+[hidden]{display:none!important}
+</style>
+
+<div class="app" id="app"></div>
+
+<script>window.ARISE_DEMO=true;window.ARISE_ROLE="admin";window.ARISE_DB_KEY="arise-combined-demo-2";window.ARISE_SAMPLES=true;</script>
+<script>// Shared shop logic. Runs in Node (both servers) and in the browser (preview pages).
+// All rules live here: payment checks, cash on delivery, stock, order status.
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.AriseCore = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const PAYMENT_NUMBER = "01761036592";
+  const METHODS = {
+    bkash: { label: "bKash", online: true },
+    nagad: { label: "Nagad", online: true },
+    cod: { label: "Cash on delivery", online: false }
+  };
+  const STATUSES = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
+  const PHONE_RE = /^01[3-9]\d{8}$/;
+
+  // Transaction ID shapes. Compare with a real receipt and change here if yours differ.
+  const TRX = {
+    bkash: { re: /^[A-Z0-9]{10}$/, hint: "A bKash transaction ID has 10 letters and numbers, like 8N7A6D5C4B." },
+    nagad: { re: /^[A-Z0-9]{8,10}$/, hint: "A Nagad transaction ID has 8 to 10 letters and numbers, like 72GQ8E4M." }
+  };
+
+  const MAX_IMAGES = 8;
+  const imagesOf = p => Array.isArray(p.images) ? p.images : (p.media ? [p.media] : []);
+
+  // Simple drawn pictures used until a product has real photos.
+  const ART = {
+    cashew: '<path d="M28 52C28 30 48 20 68 24c20 4 32 20 28 42-2 12-10 22-18 24-6 2-8-4-4-10 6-8 6-18 0-24-8-8-22-6-28 2-4 6-2 16-8 20-6 4-12-8-10-26z" fill="#e9c88f"/><path d="M40 40c8-8 22-10 32-6" stroke="#fff3d6" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".75"/><path d="M30 60c2 8 6 12 10 14" stroke="#c9a063" stroke-width="2.5" stroke-linecap="round" fill="none"/>',
+    almond: '<path d="M60 12c18 18 34 42 28 66-4 18-18 28-28 28S36 96 32 78C26 54 42 30 60 12z" fill="#c68a55"/><path d="M60 22c4 26 2 56 0 78" stroke="#9b6338" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M46 58c0-10 4-18 9-26" stroke="#ebc196" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>',
+    walnut: '<path d="M60 14c26-2 46 20 42 48-3 26-22 44-44 42-26-2-44-20-42-46C18 32 36 16 60 14z" fill="#b58a5d"/><path d="M60 14c-12 20 12 40-2 90" stroke="#7a5532" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M30 40c8-4 14 4 8 12M82 44c-8-2-10 8-2 14M34 78c8-4 14 4 8 12M84 78c-8-2-10 8-2 14" stroke="#8d673f" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M30 30c6-8 14-12 22-13" stroke="#dcb88c" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".7"/>',
+    blackgarlic: '<path d="M60 22c-2-6 0-12 3-16" stroke="#2a2030" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M60 18c6 12 10 16 22 22 18 10 22 36 8 52-10 12-24 16-30 16s-20-4-30-16C16 76 20 50 38 40c12-6 16-10 22-22z" fill="#2a2030"/><path d="M60 40c-6 22-6 46 0 66M44 48c-6 18-4 40 6 56M76 48c6 18 4 40-6 56" stroke="#4b3a56" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M30 62c-2 10 1 20 6 28" stroke="#7a6486" stroke-width="3" stroke-linecap="round" fill="none" opacity=".65"/><path d="M52 110l-2 6M60 110v7M68 110l2 6" stroke="#2a2030" stroke-width="2" stroke-linecap="round"/>',
+    garlic: '<path d="M60 22c-2-6 0-12 3-16" stroke="#cdbf9f" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M60 18c6 12 10 16 22 22 18 10 22 36 8 52-10 12-24 16-30 16s-20-4-30-16C16 76 20 50 38 40c12-6 16-10 22-22z" fill="#f6efe0" stroke="#cdbf9f" stroke-width="2"/><path d="M60 40c-6 22-6 46 0 66M44 48c-6 18-4 40 6 56M76 48c6 18 4 40-6 56" stroke="#d9ccb0" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M52 110l-2 6M60 110v7M68 110l2 6" stroke="#b9a983" stroke-width="2" stroke-linecap="round"/>'
+  };
+  const art = key => ART[key] ? '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + ART[key] + "</svg>" : "";
+
+  class CoreError extends Error {}
+  const fail = m => { throw new CoreError(m); };
+  const clean = (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max || 200);
+
+  function randomHex(bytes) {
+    const a = new Uint8Array(bytes);
+    globalThis.crypto.getRandomValues(a);
+    return Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function normalizeTrx(v) { return String(v == null ? "" : v).replace(/\s+/g, "").toUpperCase(); }
+
+  // Returns "" when the ID looks right, otherwise a message for the customer.
+  function checkTrx(method, raw) {
+    const t = TRX[method];
+    if (!t) return "";
+    const label = METHODS[method].label;
+    const v = normalizeTrx(raw);
+    if (!v) return "Enter the transaction ID from your " + label + " confirmation message.";
+    if (!t.re.test(v)) return t.hint;
+    if (!/[A-Z]/.test(v) || !/[0-9]/.test(v) || new Set(v.split("")).size < 5)
+      return "That doesn't look like a real transaction ID. Copy it exactly from your " + label + " confirmation message.";
+    return "";
+  }
+
+  function paymentInfo() {
+    return {
+      number: PAYMENT_NUMBER,
+      methods: Object.keys(METHODS).map(id => ({ id, label: METHODS[id].label, online: METHODS[id].online }))
+    };
+  }
+
+  function publicProducts(db) {
+    return db.products.map(p => ({
+      id: p.id, name: p.name, unit: p.unit || "", description: p.description, price: p.price,
+      stock: p.stock, images: imagesOf(p), media: imagesOf(p)[0] || "", art: p.art || "", emoji: p.emoji || "", colors: p.colors || ""
+    }));
+  }
+
+  // Customer places an order. Throws CoreError with a readable message when something is wrong.
+  function placeOrder(db, input) {
+    input = input || {};
+    const customerName = clean(input.customerName, 80);
+    const phone = clean(input.phone, 20);
+    const address = clean(input.address, 300);
+    const method = String(input.paymentMethod || "");
+    if (!customerName || !address) fail("Please enter your name and delivery address.");
+    if (!PHONE_RE.test(phone)) fail("Enter a valid 11-digit phone number, like 01712345678.");
+    if (!METHODS[method]) fail("Choose a payment method.");
+
+    let senderNumber = "", transactionId = "";
+    if (METHODS[method].online) {
+      senderNumber = clean(input.senderNumber, 20);
+      if (!PHONE_RE.test(senderNumber)) fail("Enter the " + METHODS[method].label + " number you paid from (11 digits).");
+      transactionId = normalizeTrx(input.transactionId);
+      const err = checkTrx(method, transactionId);
+      if (err) fail(err);
+      if (db.orders.some(o => o.transactionId === transactionId && o.status !== "Cancelled"))
+        fail("This transaction ID has already been used for another order.");
+    }
+
+    const want = new Map();
+    for (const it of Array.isArray(input.items) ? input.items : []) {
+      const q = Number(it && it.quantity);
+      if (!Number.isInteger(q) || q < 1 || q > 99) fail("Check the quantity of each item in your cart.");
+      const id = String(it.id);
+      want.set(id, (want.get(id) || 0) + q);
+    }
+    if (!want.size) fail("Your cart is empty.");
+
+    let total = 0;
+    const lines = [];
+    for (const [id, q] of want) {
+      const p = db.products.find(x => x.id === id);
+      if (!p) fail("A product in your cart is no longer available.");
+      if (p.stock < q) fail(p.stock ? "Only " + p.stock + " of " + p.name + " left." : p.name + " is out of stock.");
+      total += p.price * q;
+      lines.push({ id: p.id, name: p.unit ? p.name + " (" + p.unit + ")" : p.name, price: p.price, quantity: q });
+    }
+    lines.forEach(l => { db.products.find(x => x.id === l.id).stock -= l.quantity; });
+
+    const order = {
+      id: "ORD-" + randomHex(4).toUpperCase(),
+      createdAt: new Date().toISOString(),
+      customerName, phone, address,
+      items: lines, total,
+      paymentMethod: method, senderNumber, transactionId,
+      status: "Pending"
+    };
+    db.orders.push(order);
+    return order;
+  }
+
+  // Admin changes an order's status. Cancelling puts the items back in stock.
+  function setStatus(db, id, status) {
+    const o = db.orders.find(x => x.id === id);
+    if (!o) fail("Order not found.");
+    if (!STATUSES.includes(status)) fail("Unknown status.");
+    if (o.status === status) return o;
+    if (o.status === "Cancelled") fail("A cancelled order can't be reopened.");
+    if (o.status === "Delivered") fail("A delivered order can't be changed.");
+    if (status === "Cancelled") {
+      o.items.forEach(i => { const p = db.products.find(x => x.id === i.id); if (p) p.stock += i.quantity; });
+    }
+    o.status = status;
+    o.updatedAt = new Date().toISOString();
+    return o;
+  }
+
+  const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+  // Create (id null) or update a product.
+  // Photos: addImages (data URLs from the gallery), removeImages (urls), coverImage (url to show first).
+  function saveProduct(db, id, input, opts) {
+    input = input || {};
+    const o = Object.assign({ saveImage: x => x, removeImage: () => {} }, opts);
+    const p = id ? db.products.find(x => x.id === id) : null;
+    if (id && !p) fail("Product not found.");
+
+    const name = input.name !== undefined || !p ? clean(input.name, 80) : p.name;
+    if (!name) fail("Enter a product name.");
+    const rawPrice = input.price;
+    const price = rawPrice === undefined || rawPrice === "" || rawPrice === null ? (p ? p.price : NaN) : Number(rawPrice);
+    if (!Number.isFinite(price) || price < 0 || price > 10000000) fail("Enter a valid price.");
+    const rawStock = input.stock;
+    const stock = rawStock === undefined || rawStock === "" || rawStock === null ? (p ? p.stock : 0) : Number(rawStock);
+    if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) fail("Stock must be a whole number, 0 or more.");
+    const description = input.description !== undefined ? clean(input.description, 400) : (p ? p.description : "");
+    const unit = input.unit !== undefined ? clean(input.unit, 24) : (p ? p.unit || "" : "");
+
+    const current = p ? imagesOf(p) : [];
+    const removeList = (Array.isArray(input.removeImages) ? input.removeImages : []).filter(u => current.includes(u));
+    const addList = Array.isArray(input.addImages) ? input.addImages.slice() : [];
+    if (input.image) addList.push(input.image);
+    for (const img of addList)
+      if (typeof img !== "string" || !IMG_RE.test(img) || img.length > 7000000) fail("Choose JPG, PNG, WebP or GIF photos under 5 MB each.");
+    if (current.length - removeList.length + addList.length > MAX_IMAGES) fail("A product can have up to " + MAX_IMAGES + " photos.");
+    const cover = typeof input.coverImage === "string" ? input.coverImage : "";
+
+    const target = p || { id: "p" + randomHex(6), emoji: "🛍️", colors: "#d9c3a0,#b99a6e", art: "", createdAt: new Date().toISOString() };
+    if (!p) db.products.push(target);
+    target.name = name; target.price = price; target.stock = stock; target.description = description; target.unit = unit;
+
+    let images = current.filter(u => !removeList.includes(u)).concat(addList.map(img => o.saveImage(img)));
+    if (cover && images.includes(cover)) images = [cover].concat(images.filter(u => u !== cover));
+    removeList.forEach(u => o.removeImage(u));
+    target.images = images;
+    target.media = images[0] || "";
+    return target;
+  }
+
+  function deleteProduct(db, id, opts) {
+    const o = Object.assign({ removeImage: () => {} }, opts);
+    const p = db.products.find(x => x.id === id);
+    if (!p) fail("Product not found.");
+    db.products = db.products.filter(x => x.id !== id);
+    imagesOf(p).forEach(u => o.removeImage(u));
+  }
+
+  function summary(db) {
+    const done = db.orders.filter(o => o.status === "Delivered");
+    return {
+      totalOrders: db.orders.length,
+      pending: db.orders.filter(o => o.status === "Pending").length,
+      delivered: done.length,
+      sales: done.reduce((s, o) => s + o.total, 0),
+      products: db.products.length,
+      lowStock: db.products.filter(p => p.stock <= 3).length
+    };
+  }
+
+  // Sample catalogue. Prices and stock are placeholders: change them in the admin app.
+  function seed(opts) {
+    opts = opts || {};
+    const stamp = "2026-01-01T00:00:00.000Z";
+    const products = [
+      ["Cashew Nuts", "500 g", "Whole, crunchy and lightly sweet. Good for snacking, curries and desserts.", 850, 25, "cashew", "#f6e6c6,#e4c186"],
+      ["Almonds (Kath Badam)", "500 g", "Crisp, naturally sweet almonds. Eat them plain or soak overnight.", 780, 30, "almond", "#efd9bf,#d2a97c"],
+      ["Walnuts (Akhrot)", "500 g", "Rich, buttery walnuts. Great for breakfast bowls and baking.", 900, 18, "walnut", "#e3cdae,#b99569"],
+      ["Black Garlic", "100 g", "Slow-aged whole bulbs: soft, sweet and savoury, with no sharp bite.", 450, 12, "blackgarlic", "#e0d3e4,#b9a4c2"],
+      ["Garlic (Roshun)", "500 g", "Fresh, pungent garlic for everyday cooking.", 160, 40, "garlic", "#f3ecdc,#dccfb2"]
+    ].map((p, i) => ({
+      id: "p" + (1000 + i), name: p[0], unit: p[1], description: p[2], price: p[3], stock: p[4],
+      art: p[5], colors: p[6], emoji: "🛍️", images: [], media: "", createdAt: stamp
+    }));
+    const db = { products, orders: [] };
+    if (opts.sampleOrders) {
+      const mk = (minsAgo, cust, phone, addr, items, method, sender, trx, status) => {
+        const lines = items.map(([id, q]) => {
+          const p = products.find(x => x.id === id); p.stock -= q;
+          return { id: p.id, name: p.name + " (" + p.unit + ")", price: p.price, quantity: q };
+        });
+        db.orders.push({
+          id: "ORD-" + randomHex(4).toUpperCase(),
+          createdAt: new Date(Date.now() - minsAgo * 60000).toISOString(),
+          customerName: cust, phone, address: addr, items: lines,
+          total: lines.reduce((s, l) => s + l.price * l.quantity, 0),
+          paymentMethod: method, senderNumber: sender, transactionId: trx, status
+        });
+      };
+      mk(20, "Rahim Uddin", "01712345678", "House 12, Road 4, Mirpur, Dhaka", [["p1000", 1]], "bkash", "01712345678", "8N7A6D5C4B", "Pending");
+      mk(130, "Nusrat Jahan", "01819876543", "Zindabazar, Sylhet", [["p1001", 2]], "cod", "", "", "Pending");
+      mk(1500, "Karim Hossain", "01911223344", "Agrabad, Chattogram", [["p1003", 1]], "nagad", "01911223344", "72GQ8E4M", "Confirmed");
+    }
+    return db;
+  }
+
+  return {
+    PAYMENT_NUMBER, METHODS, STATUSES, PHONE_RE, MAX_IMAGES, CoreError, art, imagesOf,
+    checkTrx, normalizeTrx, paymentInfo, publicProducts,
+    placeOrder, setStatus, saveProduct, deleteProduct, summary, seed
+  };
+});
+</script>
+<script>// Browser side API for both pages. Real sites talk to the server; the preview talks to browser storage.
+(function () {
+  "use strict";
+  const core = window.AriseCore;
+
+  async function http(method, url, body) {
+    const r = await fetch(url, {
+      method, credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const err = new Error(d.error || "Something went wrong. Please try again.");
+      err.status = r.status;
+      throw err;
+    }
+    return d;
+  }
+
+  const httpApi = {
+    demo: false,
+    products: () => http("GET", "/api/products"),
+    paymentInfo: () => http("GET", "/api/payment-info"),
+    placeOrder: b => http("POST", "/api/orders", b),
+    me: () => http("GET", "/api/admin/me"),
+    login: (u, p) => http("POST", "/api/admin/login", { username: u, password: p }),
+    logout: () => http("POST", "/api/admin/logout"),
+    listProducts: () => http("GET", "/api/admin/products"),
+    saveProduct: (id, b) => id ? http("PUT", "/api/admin/products/" + encodeURIComponent(id), b) : http("POST", "/api/admin/products", b),
+    deleteProduct: id => http("DELETE", "/api/admin/products/" + encodeURIComponent(id)),
+    orders: () => http("GET", "/api/admin/orders"),
+    setStatus: (id, status) => http("PUT", "/api/admin/orders/" + encodeURIComponent(id), { status }),
+    summary: () => http("GET", "/api/admin/summary")
+  };
+
+  // Preview mode: same rules (core.js), data kept in this browser only.
+  // When the shop and the admin run side by side in one preview page, they share one data object
+  // (window.parent.__arise), so an order placed in the shop shows up in the admin at once.
+  function demoApi(role) {
+    const KEY = window.ARISE_DB_KEY || (role === "admin" ? "arise-admin-demo-2" : "arise-store-demo-2");
+    const holder = (function () {
+      try { if (window.parent !== window && window.parent.__arise) return window.parent.__arise; } catch (e) {}
+      return {};
+    })();
+    let persist = true;
+    try { localStorage.setItem("arise-probe", "1"); localStorage.removeItem("arise-probe"); } catch (e) { persist = false; }
+    const withSamples = window.ARISE_SAMPLES !== undefined ? !!window.ARISE_SAMPLES : role === "admin";
+    const fresh = () => core.seed({ sampleOrders: withSamples });
+    const load = () => {
+      if (holder.mem) return holder.mem;
+      try { const s = localStorage.getItem(KEY); if (s) return (holder.mem = JSON.parse(s)); } catch (e) {}
+      return (holder.mem = fresh());
+    };
+    const save = () => {
+      if (!persist) return;
+      try { localStorage.setItem(KEY, JSON.stringify(holder.mem)); }
+      catch (e) { throw new Error("Browser storage is full. Use a smaller photo or reset the demo data."); }
+    };
+    // Run a change; on any error put the data back exactly as it was.
+    const commit = fn => {
+      const db = load(), snap = JSON.stringify(db);
+      try { const r = fn(db); save(); return r; }
+      catch (e) { holder.mem = JSON.parse(snap); throw e; }
+    };
+    const need = () => { if (!holder.admin) { const e = new Error("Please log in."); e.status = 401; throw e; } };
+    return {
+      demo: true,
+      persistent: () => persist,
+      products: async () => core.publicProducts(load()),
+      paymentInfo: async () => core.paymentInfo(),
+      placeOrder: async b => commit(db => {
+        const o = core.placeOrder(db, b);
+        return { success: true, orderId: o.id, total: o.total, paymentMethod: o.paymentMethod };
+      }),
+      me: async () => ({ admin: !!holder.admin }),
+      login: async (u, p) => {
+        // Only a salted hash of the login is kept here, never the password itself.
+        const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+        const salt = new Uint8Array("185c7030bc0128050b79a698f18606d0".match(/../g).map(x => parseInt(x, 16)));
+        let ok = false;
+        try {
+          const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(u).trim() + "\u0000" + p), "PBKDF2", false, ["deriveBits"]);
+          ok = hex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, key, 256)) === "3211b032183f3e77d89b9b721e3dd6f27001f733b0fb1f9137f78f89ffba212f";
+        } catch (x) {}
+        if (ok) { holder.admin = true; return { success: true }; }
+        const e = new Error("Wrong username or password."); e.status = 401; throw e;
+      },
+      logout: async () => { holder.admin = false; return { success: true }; },
+      listProducts: async () => { need(); return load().products; },
+      saveProduct: async (id, b) => { need(); return { success: true, product: commit(db => core.saveProduct(db, id || null, b)) }; },
+      deleteProduct: async id => { need(); commit(db => core.deleteProduct(db, id)); return { success: true }; },
+      orders: async () => { need(); return load().orders; },
+      setStatus: async (id, status) => { need(); commit(db => core.setStatus(db, id, status)); return { success: true }; },
+      summary: async () => { need(); return core.summary(load()); },
+      reset: async () => { holder.mem = fresh(); save(); }
+    };
+  }
+
+  window.AriseAPI = window.ARISE_DEMO ? demoApi(window.ARISE_ROLE || "store") : httpApi;
+})();
+</script>
+<script>
+(function(){
+const core = window.AriseCore, api = window.AriseAPI, DEMO = !!window.ARISE_DEMO, MAXI = core.MAX_IMAGES;
+const $ = s => document.querySelector(s), app = $("#app");
+const tk = n => "৳" + Number(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mem = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
+let tab = mem.get("arise-admin-tab") || "orders", filter = "Pending", orders = [], products = [], sum = null, adding = false, pendingImages = [], notice = "", draft = {};
+
+/* ---- photos from the phone gallery, shrunk before saving ---- */
+function fileToDataUrl(file, max){
+  max = max || 800;
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error("Please choose image files only."));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", .8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read " + (file.name || "that image") + ". Try a JPG or PNG.")); };
+    img.src = url;
+  });
+}
+async function filesToDataUrls(fileList, room){
+  const files = Array.from(fileList || []), out = [];
+  if (files.length > room) toast("Only " + room + " more photo" + (room === 1 ? "" : "s") + " fit. The rest were skipped.", "err");
+  for (const f of files.slice(0, Math.max(0, room))) {
+    try { out.push(await fileToDataUrl(f)); } catch(e) { toast(e.message, "err"); }
+  }
+  return out;
+}
+const grad = p => { const c = (p.colors || "#d9c3a0,#b99a6e").split(","); return "linear-gradient(135deg," + c[0] + "," + (c[1] || c[0]) + ")"; };
+const thumb = p => { const u = (p.images || [])[0]; return '<div class="thumb">' + (u ? '<img src="' + esc(u) + '" alt="' + esc(p.name) + '">'
+  : '<div class="art" style="background:' + grad(p) + ';width:100%;height:100%">' + (core.art(p.art) || esc(p.emoji || "🛍️")) + '</div>') + '</div>'; };
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return "just now"; if (m < 60) return m + " min ago"; if (m < 1440) return Math.round(m / 60) + " h ago";
+  return new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short" });
+}
+
+/* ---- login ---- */
+function loginView(msg, user){
+  app.innerHTML = '<div class="login"><h1 style="font-family:var(--display);font-size:24px;font-weight:800">Oris<span style="color:var(--accent)">.com</span> Admin</h1>' +
+    '<div><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" value="' + esc(user !== undefined ? user : "") + '"></div>' +
+    '<div><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>' +
+    (msg ? '<div class="msg err">' + esc(msg) + '</div>' : '') + '<button class="pri" type="button" id="login">Log in</button></div>';
+}
+async function doLogin(){
+  const b = $("#login"); b.disabled = true;
+  const user = $("#lu").value.trim();
+  try { await api.login(user, $("#lp").value); await refresh(); }
+  catch(e) { loginView(e.message, user); }
+}
+
+/* ---- data ---- */
+async function refresh(){
+  try { [orders, products, sum] = await Promise.all([api.orders(), api.listProducts(), api.summary()]); }
+  catch(e) { if (e.status === 401) return loginView(); notice = e.message; }
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+let toastTimer = null;
+function toast(msg, kind){
+  let t = $("#toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.className = "toast " + (kind || "ok"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+}
+async function act(fn, okMsg, toTop){
+  let failed = false;
+  try { notice = ""; await fn(); } catch(e) { if (e.status === 401) return loginView("Please log in again."); failed = true; toast(e.message, "err"); }
+  await refresh();
+  if (!failed && okMsg) toast(okMsg, "ok");
+  if (!failed && toTop) window.scrollTo(0, 0);
+}
+
+/* ---- views ---- */
+function orderCard(o){
+  const m = core.METHODS[o.paymentMethod] || { label: o.paymentMethod, online: false };
+  let pay;
+  if (m.online) pay = '<div class="pay"><div class="copyrow"><span>' + m.label + ' transaction ID</span><button class="copy" type="button" data-copy="' + esc(o.transactionId) + '">Copy</button></div>' +
+    '<code>' + esc(o.transactionId) + '</code><div class="sub">Paid from ' + esc(o.senderNumber) + ' · amount due ' + tk(o.total) + '</div></div>' +
+    (o.status === "Pending" ? '<div class="warn">Before confirming, find this ID and the amount in your ' + m.label + ' app.</div>' : '');
+  else pay = '<div class="pay"><span>Cash on delivery. Collect <b>' + tk(o.total) + '</b> when it arrives.</span></div>' +
+    (o.status === "Pending" ? '<div class="warn">Call the customer to check the order before you confirm it.</div>' : '');
+  const b = [];
+  if (o.status === "Pending") b.push('<button class="pri" type="button" data-st="Confirmed" data-id="' + esc(o.id) + '">' + (m.online ? "Payment matches, confirm" : "Confirm order") + '</button>');
+  if (o.status === "Confirmed") b.push('<button class="pri" type="button" data-st="Shipped" data-id="' + esc(o.id) + '">Mark shipped</button>');
+  if (o.status === "Shipped") b.push('<button class="pri" type="button" data-st="Delivered" data-id="' + esc(o.id) + '">Mark delivered</button>');
+  if (["Pending", "Confirmed", "Shipped"].includes(o.status)) b.push('<button class="del" type="button" data-st="Cancelled" data-id="' + esc(o.id) + '" data-twice="Tap again to cancel">' + (o.status === "Pending" && m.online ? "Reject order" : "Cancel order") + '</button>');
+  return '<article class="card"><div class="top"><div><b>' + esc(o.id) + '</b><div class="sub">' + ago(o.createdAt) + '</div></div><span class="pill ' + o.status + '">' + o.status + '</span></div>' +
+    '<div><b>' + esc(o.customerName) + '</b> · <a class="tel" href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a><div class="sub">' + esc(o.address) + '</div></div>' +
+    '<div class="lines">' + o.items.map(i => '<span>' + esc(i.name) + ' × ' + i.quantity + '</span>').join("") + '</div>' +
+    '<div class="top"><b>' + tk(o.total) + '</b><span class="sub">' + m.label + '</span></div>' + pay +
+    (b.length ? '<div class="actions">' + b.join("") + '</div>' : '') + '</article>';
+}
+function ordersView(){
+  const filters = [["Pending", "Needs action"], ["Confirmed", "Confirmed"], ["Shipped", "Shipped"], ["Delivered", "Delivered"], ["Cancelled", "Cancelled"], ["All", "All"]];
+  const list = orders.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).filter(o => filter === "All" || o.status === filter);
+  return '<div class="chips">' + filters.map(([k, l]) => '<button class="chip" type="button" data-filter="' + k + '" aria-pressed="' + (filter === k) + '">' + l +
+    ' (' + (k === "All" ? orders.length : orders.filter(o => o.status === k).length) + ')</button>').join("") + '</div>' +
+    '<div class="stack">' + (list.length ? list.map(orderCard).join("") : '<div class="empty">No orders here yet.</div>') + '</div>';
+}
+function photosHtml(p){
+  const imgs = p.images || [];
+  if (!imgs.length) return '<p class="hint">No photos yet. Customers see a drawn picture until you add some.</p>';
+  return '<div class="photos">' + imgs.map((u, i) => '<div class="ph"><img src="' + esc(u) + '" alt="Photo ' + (i + 1) + ' of ' + esc(p.name) + '">' +
+    '<button class="rm" type="button" data-rmimg="' + esc(p.id) + '" data-idx="' + i + '" data-twice="Remove?" aria-label="Remove photo ' + (i + 1) + '">✕</button>' +
+    (i === 0 ? '<span class="cv on">Cover</span>' : '<button class="cv" type="button" data-cover="' + esc(p.id) + '" data-idx="' + i + '">Make cover</button>') + '</div>').join("") + '</div>';
+}
+function productsView(){
+  const form = adding ? '<div class="card"><h2>New product</h2><div><label for="an">Name</label><input id="an" value="' + esc(draft.an || "") + '"></div>' +
+    '<div class="grid3"><div><label for="au">Pack size</label><input id="au" placeholder="e.g. 500 g" value="' + esc(draft.au || "") + '"></div>' +
+    '<div><label for="ap">Price (৳)</label><input id="ap" type="number" inputmode="numeric" min="0" value="' + esc(draft.ap || "") + '"></div>' +
+    '<div><label for="as">Stock</label><input id="as" type="number" inputmode="numeric" min="0" value="' + esc(draft.as !== undefined ? draft.as : "10") + '"></div></div>' +
+    '<div><label for="ad">Description</label><textarea id="ad" rows="2">' + esc(draft.ad || "") + '</textarea></div>' +
+    '<div><label>Photos (' + pendingImages.length + ' of ' + MAXI + ')</label>' +
+    (pendingImages.length ? '<div class="photos">' + pendingImages.map((u, i) => '<div class="ph"><img src="' + u + '" alt="Selected photo ' + (i + 1) + '"><button class="rm" type="button" data-rmpending="' + i + '" aria-label="Remove photo ' + (i + 1) + '">✕</button>' +
+      (i === 0 ? '<span class="cv on">Cover</span>' : '') + '</div>').join("") + '</div>' : '<p class="hint">The first photo is the cover. You can add up to ' + MAXI + '.</p>') + '</div>' +
+    '<div class="actions"><label class="btn" for="af" style="margin:0">Choose photos from gallery</label><input class="vh" id="af" type="file" accept="image/*" multiple></div>' +
+    '<div class="actions"><button class="pri" type="button" id="addp">Add product</button><button type="button" id="cancelAdd">Cancel</button></div></div>' : '';
+  const list = products.slice().sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  return '<button class="pri" type="button" id="showAdd" style="width:100%;margin-bottom:12px"' + (adding ? " hidden" : "") + '>+ Add product</button>' + form +
+    '<div class="stack">' + list.map(p => { const k = esc(p.id), n = (p.images || []).length; return '<article class="card"><div class="prow">' + thumb(p) +
+      '<div style="flex:1;min-width:0"><label for="n-' + k + '">Name</label><input id="n-' + k + '" value="' + esc(p.name) + '"></div></div>' +
+      '<div class="grid3"><div><label for="u-' + k + '">Pack size</label><input id="u-' + k + '" value="' + esc(p.unit || "") + '"></div>' +
+      '<div><label for="pr-' + k + '">Price (৳)</label><input id="pr-' + k + '" type="number" inputmode="numeric" min="0" value="' + p.price + '"></div>' +
+      '<div><label for="st-' + k + '">Stock</label><input id="st-' + k + '" type="number" inputmode="numeric" min="0" value="' + p.stock + '"></div></div>' +
+      '<div><label for="ds-' + k + '">Description</label><textarea id="ds-' + k + '" rows="2">' + esc(p.description) + '</textarea></div>' +
+      '<div><label>Photos (' + n + ' of ' + MAXI + ')</label>' + photosHtml(p) + '</div>' +
+      '<div class="actions">' + (n < MAXI ? '<label class="btn" for="ph-' + k + '" style="margin:0">Add photos</label><input class="vh" id="ph-' + k + '" type="file" accept="image/*" multiple data-photo="' + k + '">' : '') +
+      '<button class="pri" type="button" data-save="' + k + '">Save</button>' +
+      '<button class="del" type="button" data-delp="' + k + '" data-twice="Tap again to delete">Delete</button></div></article>'; }).join("") + '</div>' +
+    (products.length ? '' : '<div class="empty">No products yet. Add your first one above.</div>');
+}
+function overviewView(){
+  return '<div class="stats"><div class="stat' + (sum.pending ? " attn" : "") + '"><small>Need action</small><b>' + sum.pending + '</b></div>' +
+    '<div class="stat"><small>Total orders</small><b>' + sum.totalOrders + '</b></div>' +
+    '<div class="stat"><small>Delivered</small><b>' + sum.delivered + '</b></div><div class="stat"><small>Sales (delivered)</small><b>' + tk(sum.sales) + '</b></div>' +
+    '<div class="stat"><small>Products</small><b>' + sum.products + '</b></div><div class="stat"><small>Low stock (3 or less)</small><b>' + sum.lowStock + '</b></div></div>' +
+    '<div class="stack" style="margin-top:16px"><p class="hint">Tip: add this page to your phone home screen from the browser menu to open it like an app.</p>' +
+    (DEMO ? '<p class="hint">This preview uses sample data kept in your browser only.</p><button class="del" type="button" id="reset" data-twice="Tap again to reset">Reset sample data</button>' : '') +
+    '<button type="button" id="logout">Log out</button></div>';
+}
+function render(){
+  if (!sum) return;
+  const body = tab === "orders" ? ordersView() : tab === "products" ? productsView() : overviewView();
+  const nb = (id, label) => '<button type="button" data-tab="' + id + '"' + (tab === id ? ' aria-current="page"' : "") + '>' + label + (id === "orders" && sum.pending ? '<span class="badge">' + sum.pending + '</span>' : "") + '</button>';
+  app.innerHTML = '<header><h1>Oris<span>.com</span> Admin</h1></header>' + (DEMO && api.persistent && !api.persistent() ? '<div class="warn" style="margin-bottom:12px">This browser blocks storage, so changes here are lost when you close the page.</div>' : '') +
+    (notice ? '<div class="msg err" style="margin-bottom:12px">' + esc(notice) + '</div>' : '') + body +
+    '<nav><div>' + nb("orders", "Orders") + nb("products", "Products") + nb("overview", "Overview") + '</div></nav>';
+}
+
+/* ---- events ---- */
+const armed = new WeakSet();
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.twice && !armed.has(t)) {
+    armed.add(t); const old = t.textContent; t.textContent = t.dataset.twice; t.classList.add("armed");
+    setTimeout(() => { armed.delete(t); if (t.isConnected) { t.textContent = old; t.classList.remove("armed"); } }, 4000); return;
+  }
+  if (t.id === "login") return doLogin();
+  if (t.dataset.tab) { tab = t.dataset.tab; mem.set("arise-admin-tab", tab); notice = ""; render(); return window.scrollTo(0, 0); }
+  if (t.dataset.filter) { filter = t.dataset.filter; return render(); }
+  if (t.dataset.st) return act(() => api.setStatus(t.dataset.id, t.dataset.st), "Order updated: " + t.dataset.st);
+  if (t.dataset.copy) { const v = t.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { t.textContent = "Copied"; }, () => { t.textContent = "Select and copy"; }); return; }
+  if (t.id === "showAdd") { adding = true; pendingImages = []; draft = {}; return render(); }
+  if (t.id === "cancelAdd") { adding = false; pendingImages = []; draft = {}; return render(); }
+  if (t.dataset.rmpending !== undefined) { pendingImages.splice(Number(t.dataset.rmpending), 1); return render(); }
+  if (t.id === "addp") return act(async () => {
+    await api.saveProduct(null, { name: $("#an").value, unit: $("#au").value, price: $("#ap").value, stock: $("#as").value, description: $("#ad").value, addImages: pendingImages });
+    adding = false; pendingImages = []; draft = {};
+  }, "Product added. It is at the top of the list.", true);
+  if (t.dataset.rmimg) { const p = products.find(x => x.id === t.dataset.rmimg), u = p && (p.images || [])[Number(t.dataset.idx)];
+    return act(() => api.saveProduct(p.id, { removeImages: [u] }), "Photo removed"); }
+  if (t.dataset.cover) { const p = products.find(x => x.id === t.dataset.cover), u = p && (p.images || [])[Number(t.dataset.idx)];
+    return act(() => api.saveProduct(p.id, { coverImage: u }), "Cover photo changed"); }
+  if (t.dataset.save) { const id = t.dataset.save, v = s => $("#" + s + "-" + id).value;
+    return act(() => api.saveProduct(id, { name: v("n"), unit: v("u"), price: v("pr"), stock: v("st"), description: v("ds") }), "Saved"); }
+  if (t.dataset.delp) return act(() => api.deleteProduct(t.dataset.delp), "Product deleted");
+  if (t.id === "logout") return act(async () => { await api.logout(); }).then(() => loginView());
+  if (t.id === "reset") return act(() => api.reset());
+});
+document.addEventListener("input", e => { if (["an", "au", "ap", "as", "ad"].includes(e.target.id)) draft[e.target.id] = e.target.value; });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "lp" || e.target.id === "lu") && $("#login")) doLogin(); });
+document.addEventListener("change", async e => {
+  const el = e.target;
+  if (el.id === "af") {
+    const more = await filesToDataUrls(el.files, MAXI - pendingImages.length);
+    pendingImages = pendingImages.concat(more); render(); return;
+  }
+  if (el.dataset.photo) {
+    const id = el.dataset.photo, p = products.find(x => x.id === id);
+    const more = await filesToDataUrls(el.files, MAXI - ((p && p.images) || []).length);
+    if (!more.length) return;
+    return act(() => api.saveProduct(id, { addImages: more }), more.length + (more.length === 1 ? " photo added" : " photos added"));
+  }
+});
+
+window.__arisePing = () => { if (sum) refresh(); }; // lets a preview page ask this admin to refresh its lists
+(async function boot(){
+  try { const me = await api.me(); if (me.admin) return refresh(); } catch(e) {}
+  loginView();
+})();
+})();
+</script>
+</body></html>

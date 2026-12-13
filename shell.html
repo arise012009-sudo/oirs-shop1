@@ -1,0 +1,43 @@
+<title>Oris Preview</title>
+<style>
+/* Layout: slim top bar with a Shop / Admin switch, then the chosen app fills the rest of the screen */
+:root{--bg:#f5ecdd;--surface:#fffaf2;--ink:#2b1c12;--mute:#7b6550;--line:#e6d6bd;--accent:#6e3f1e;--accent-ink:#fff7ea;--soft:#efe0c8;
+--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px}
+.shell{display:flex;flex-direction:column;height:100%}
+.top{flex:none;background:var(--surface);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-weight:600;border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{color:var(--mute);font-size:12px;flex:1 1 220px;min-width:0}
+iframe{flex:1;min-height:0;width:100%;border:0;background:var(--bg);display:block}
+[hidden]{display:none!important}
+</style>
+<div class="shell">
+  <div class="top">
+    <div class="seg" role="group" aria-label="Choose app">
+      <button type="button" data-tab="shop" aria-pressed="true">Shop</button>
+      <button type="button" data-tab="admin" aria-pressed="false">Admin</button>
+    </div>
+    <p class="note">Shop is what customers see. Admin is your phone app. Live, they are two separate sites; here they share sample data so you can test them together.</p>
+  </div>
+  <iframe id="f-shop" src="shop.html" title="Shop"></iframe>
+  <iframe id="f-admin" src="admin.html" title="Admin" hidden></iframe>
+</div>
+<script>
+(function(){
+  window.__arise = window.__arise || {};   // the shop and the admin share their data through this object
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+  function show(name){
+    tabs.forEach(function(t){ t.setAttribute("aria-pressed", String(t.dataset.tab === name)); });
+    ["shop", "admin"].forEach(function(n){ document.getElementById("f-" + n).hidden = n !== name; });
+    try { var w = document.getElementById("f-" + name).contentWindow; if (w && w.__arisePing) w.__arisePing(); } catch(e) {}
+  }
+  tabs.forEach(function(t){ t.addEventListener("click", function(){ show(t.dataset.tab); }); });
+})();
+</script>

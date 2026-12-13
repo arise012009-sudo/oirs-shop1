@@ -1,0 +1,1330 @@
+<title>Oris Preview</title>
+<meta name="claude:search" content="A combined preview of an online shop: a customer Shop and a phone Admin side by side with shared sample data. Place an order in the shop, then confirm it in the admin, or add a product in the admin and see it in the shop. Supports bKash, Nagad and cash on delivery.">
+<style>
+/* Layout: slim top bar with a Shop / Admin switch, then the chosen app fills the rest of the screen */
+:root{--bg:#f5ecdd;--surface:#fffaf2;--ink:#2b1c12;--mute:#7b6550;--line:#e6d6bd;--accent:#6e3f1e;--accent-ink:#fff7ea;--soft:#efe0c8;
+--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px}
+.shell{display:flex;flex-direction:column;height:100%}
+.top{flex:none;background:var(--surface);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-weight:600;border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{color:var(--mute);font-size:12px;flex:1 1 220px;min-width:0}
+iframe{flex:1;min-height:0;width:100%;border:0;background:var(--bg);display:block}
+[hidden]{display:none!important}
+</style>
+<div class="shell">
+  <div class="top">
+    <div class="seg" role="group" aria-label="Choose app">
+      <button type="button" data-tab="shop" aria-pressed="true">Shop</button>
+      <button type="button" data-tab="admin" aria-pressed="false">Admin</button>
+    </div>
+    <p class="note">Shop is what customers see. Admin is your phone app. Live, they are two separate sites; here they share sample data so you can test them together.</p>
+  </div>
+  <iframe id="f-shop" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;&lt;style&gt;body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;title&gt;Oris.com&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Inter:wght@400;600;800&amp;display=swap&quot;&gt;
+&lt;style&gt;
+/* Layout: sticky bar, dark black-garlic hero with the five products, product grid, photo viewer dialog, cart drawer.
+   Palette: cashew cream, almond skin, walnut brown, black garlic plum, garlic white. */
+:root{--bg:#f5ecdd;--surface:#fffaf2;--ink:#2b1c12;--mute:#7b6550;--line:#e6d6bd;--accent:#6e3f1e;--accent-ink:#fff7ea;--soft:#efe0c8;--gold:#e2b565;
+--hero-a:#241a28;--hero-b:#4a2f22;--hero-ink:#f7ecd9;--hero-mute:#d8c6ac;
+--ok:#2f7d4f;--ok-bg:#e1f1e3;--bad:#b3362f;--bad-bg:#f9e4df;--shadow:rgba(36,26,40,.55);
+--display:&quot;Bricolage Grotesque&quot;,&quot;Inter&quot;,system-ui,sans-serif;--font:&quot;Inter&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=&quot;light&quot;]){--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;--gold:#e2b565;
+--hero-a:#1b1220;--hero-b:#3a251b;--ok:#6fcf97;--ok-bg:#16301f;--bad:#ff9a8f;--bad-bg:#3d1b18;--shadow:rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme=&quot;dark&quot;]{--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;--gold:#e2b565;
+--hero-a:#1b1220;--hero-b:#3a251b;--ok:#6fcf97;--ok-bg:#16301f;--bad:#ff9a8f;--bad-bg:#3d1b18;--shadow:rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+body::before{content:&quot;&quot;;position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:12px}
+.logo{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--accent)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:600;color:var(--ink);background:var(--soft);min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.opt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);color:var(--accent-ink)}
+.pri:disabled{opacity:.45;cursor:not-allowed}
+.hero{margin-top:22px;border-radius:26px;padding:clamp(22px,5vw,44px);background:linear-gradient(120deg,var(--hero-a),var(--hero-b));color:var(--hero-ink);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-family:var(--display);font-size:clamp(28px,5.4vw,46px);line-height:1.08;letter-spacing:-1px;font-weight:800;text-wrap:balance}
+.hero p{color:var(--hero-mute);margin-top:12px;max-width:460px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.chip{width:clamp(64px,13vw,92px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.chip svg{width:68%;height:68%}
+@media (max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.chips{justify-content:flex-start}}
+h2.sec{font-family:var(--display);font-size:24px;letter-spacing:-.4px;margin-block:30px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.media{position:relative;display:block;width:100%;padding:0;border-radius:0;min-height:0;aspect-ratio:4/3;background:var(--soft);overflow:hidden}
+.pic{width:100%;height:100%;display:block}
+img.pic{object-fit:cover}
+.art{display:grid;place-items:center;font-size:56px}
+.art svg{width:58%;height:58%}
+.count{position:absolute;right:10px;bottom:10px;background:var(--shadow);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.card .in{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-family:var(--display);font-size:18px;line-height:1.2}
+.linkbtn{background:none;padding:0;min-height:0;font:inherit;color:inherit;text-align:left;border-radius:4px}
+.linkbtn:hover{text-decoration:underline}
+.unit{font-size:12px;font-weight:600;color:var(--mute)}
+.card p.d{color:var(--mute);font-size:13px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-size:20px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.stock{font-size:12px;font-weight:600;color:var(--ok)}.stock.out{color:var(--bad)}
+.scrim{position:fixed;inset:0;background:var(--shadow);display:none;justify-content:flex-end;z-index:40}
+.scrim.open{display:flex}
+.panel{width:min(460px,100%);background:var(--surface);height:100%;overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) 20px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-family:var(--display)}
+.ci{display:flex;gap:10px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}
+.ci b{flex:1;font-size:14px;min-width:0}
+.mini{width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none;background:var(--soft)}
+.mini .pic{width:100%;height:100%}.mini.art{font-size:24px}.mini .art svg{width:70%;height:70%}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:34px;height:34px;padding:0;min-height:0}
+label,legend{font-size:12px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+fieldset{border:0;padding:0;min-width:0}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;font-weight:600;font-size:13px;margin:0;color:var(--ink);background:var(--bg)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.box{background:var(--soft);border-radius:12px;padding:12px;font-size:14px}
+.box strong{font-size:18px;letter-spacing:1px;color:var(--accent);font-variant-numeric:tabular-nums}
+.box ol{padding-left:18px;margin-top:6px}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding-block:6px;font-variant-numeric:tabular-nums}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px}.msg.err{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.help{font-size:12px;margin-top:4px;min-height:16px}.help.err{color:var(--bad)}.help.ok{color:var(--ok)}.help.mute{color:var(--mute)}
+.hint{font-size:13px;color:var(--mute)}
+.note{margin-block:22px 40px;font-size:13px;color:var(--mute)}
+/* photo viewer */
+.vscrim{position:fixed;inset:0;background:var(--shadow);display:none;align-items:center;justify-content:center;z-index:50;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.vscrim.open{display:flex}
+.vbox{background:var(--surface);border-radius:20px;max-width:940px;width:100%;max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:720px){.vbox{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--soft);min-width:0}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:1/1;overscroll-behavior-x:contain}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;min-width:0;height:100%}
+.slide img.pic{object-fit:contain}
+.slide .art svg{width:52%;height:52%}
+.nav{position:absolute;top:calc(50% - 22px);width:44px;height:44px;padding:0;border-radius:50%;background:var(--surface);color:var(--ink);font-size:24px;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.nav.prev{left:10px}.nav.next{right:10px}
+.counter{position:absolute;left:12px;bottom:12px;background:var(--shadow);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
+.vclose{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%;background:var(--surface);font-size:18px;z-index:2;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--surface)}
+.thumb{flex:none;width:56px;height:56px;border-radius:10px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--soft);min-height:0}
+.thumb[aria-current=&quot;true&quot;]{border-color:var(--accent)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vinfo{padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.vinfo h2{font-family:var(--display);font-size:26px;line-height:1.15;letter-spacing:-.5px}
+.vinfo .price{font-size:26px}
+.vbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vbtns button{flex:1 1 140px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+&lt;/style&gt;
+
+&lt;header&gt;&lt;div class=&quot;wrap bar&quot;&gt;
+  &lt;div class=&quot;logo&quot;&gt;Oris&lt;span&gt;.com&lt;/span&gt;&lt;/div&gt;
+  &lt;button class=&quot;pri&quot; id=&quot;openCart&quot; type=&quot;button&quot;&gt;Cart (&lt;span id=&quot;count&quot;&gt;0&lt;/span&gt;)&lt;/button&gt;
+&lt;/div&gt;&lt;/header&gt;
+&lt;main class=&quot;wrap&quot; id=&quot;view&quot;&gt;&lt;p class=&quot;hint&quot; style=&quot;padding-block:30px&quot;&gt;Loading products…&lt;/p&gt;&lt;/main&gt;
+&lt;div class=&quot;scrim&quot; id=&quot;scrim&quot;&gt;&lt;div class=&quot;panel&quot; id=&quot;panel&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;vscrim&quot; id=&quot;vscrim&quot;&gt;&lt;div class=&quot;vbox&quot; id=&quot;vbox&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;Product photos&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;script&gt;window.ARISE_DEMO=true;window.ARISE_ROLE=&quot;store&quot;;window.ARISE_DB_KEY=&quot;arise-combined-demo-2&quot;;window.ARISE_SAMPLES=true;&lt;/script&gt;
+&lt;script&gt;// Shared shop logic. Runs in Node (both servers) and in the browser (preview pages).
+// All rules live here: payment checks, cash on delivery, stock, order status.
+(function (root, factory) {
+  if (typeof module === &quot;object&quot; &amp;&amp; module.exports) module.exports = factory();
+  else root.AriseCore = factory();
+})(typeof self !== &quot;undefined&quot; ? self : this, function () {
+  &quot;use strict&quot;;
+
+  const PAYMENT_NUMBER = &quot;01761036592&quot;;
+  const METHODS = {
+    bkash: { label: &quot;bKash&quot;, online: true },
+    nagad: { label: &quot;Nagad&quot;, online: true },
+    cod: { label: &quot;Cash on delivery&quot;, online: false }
+  };
+  const STATUSES = [&quot;Pending&quot;, &quot;Confirmed&quot;, &quot;Shipped&quot;, &quot;Delivered&quot;, &quot;Cancelled&quot;];
+  const PHONE_RE = /^01[3-9]\d{8}$/;
+
+  // Transaction ID shapes. Compare with a real receipt and change here if yours differ.
+  const TRX = {
+    bkash: { re: /^[A-Z0-9]{10}$/, hint: &quot;A bKash transaction ID has 10 letters and numbers, like 8N7A6D5C4B.&quot; },
+    nagad: { re: /^[A-Z0-9]{8,10}$/, hint: &quot;A Nagad transaction ID has 8 to 10 letters and numbers, like 72GQ8E4M.&quot; }
+  };
+
+  const MAX_IMAGES = 8;
+  const imagesOf = p =&gt; Array.isArray(p.images) ? p.images : (p.media ? [p.media] : []);
+
+  // Simple drawn pictures used until a product has real photos.
+  const ART = {
+    cashew: &#x27;&lt;path d=&quot;M28 52C28 30 48 20 68 24c20 4 32 20 28 42-2 12-10 22-18 24-6 2-8-4-4-10 6-8 6-18 0-24-8-8-22-6-28 2-4 6-2 16-8 20-6 4-12-8-10-26z&quot; fill=&quot;#e9c88f&quot;/&gt;&lt;path d=&quot;M40 40c8-8 22-10 32-6&quot; stroke=&quot;#fff3d6&quot; stroke-width=&quot;3.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.75&quot;/&gt;&lt;path d=&quot;M30 60c2 8 6 12 10 14&quot; stroke=&quot;#c9a063&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&#x27;,
+    almond: &#x27;&lt;path d=&quot;M60 12c18 18 34 42 28 66-4 18-18 28-28 28S36 96 32 78C26 54 42 30 60 12z&quot; fill=&quot;#c68a55&quot;/&gt;&lt;path d=&quot;M60 22c4 26 2 56 0 78&quot; stroke=&quot;#9b6338&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M46 58c0-10 4-18 9-26&quot; stroke=&quot;#ebc196&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.75&quot;/&gt;&#x27;,
+    walnut: &#x27;&lt;path d=&quot;M60 14c26-2 46 20 42 48-3 26-22 44-44 42-26-2-44-20-42-46C18 32 36 16 60 14z&quot; fill=&quot;#b58a5d&quot;/&gt;&lt;path d=&quot;M60 14c-12 20 12 40-2 90&quot; stroke=&quot;#7a5532&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M30 40c8-4 14 4 8 12M82 44c-8-2-10 8-2 14M34 78c8-4 14 4 8 12M84 78c-8-2-10 8-2 14&quot; stroke=&quot;#8d673f&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M30 30c6-8 14-12 22-13&quot; stroke=&quot;#dcb88c&quot; stroke-width=&quot;3.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.7&quot;/&gt;&#x27;,
+    blackgarlic: &#x27;&lt;path d=&quot;M60 22c-2-6 0-12 3-16&quot; stroke=&quot;#2a2030&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M60 18c6 12 10 16 22 22 18 10 22 36 8 52-10 12-24 16-30 16s-20-4-30-16C16 76 20 50 38 40c12-6 16-10 22-22z&quot; fill=&quot;#2a2030&quot;/&gt;&lt;path d=&quot;M60 40c-6 22-6 46 0 66M44 48c-6 18-4 40 6 56M76 48c6 18 4 40-6 56&quot; stroke=&quot;#4b3a56&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M30 62c-2 10 1 20 6 28&quot; stroke=&quot;#7a6486&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.65&quot;/&gt;&lt;path d=&quot;M52 110l-2 6M60 110v7M68 110l2 6&quot; stroke=&quot;#2a2030&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;&#x27;,
+    garlic: &#x27;&lt;path d=&quot;M60 22c-2-6 0-12 3-16&quot; stroke=&quot;#cdbf9f&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M60 18c6 12 10 16 22 22 18 10 22 36 8 52-10 12-24 16-30 16s-20-4-30-16C16 76 20 50 38 40c12-6 16-10 22-22z&quot; fill=&quot;#f6efe0&quot; stroke=&quot;#cdbf9f&quot; stroke-width=&quot;2&quot;/&gt;&lt;path d=&quot;M60 40c-6 22-6 46 0 66M44 48c-6 18-4 40 6 56M76 48c6 18 4 40-6 56&quot; stroke=&quot;#d9ccb0&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M52 110l-2 6M60 110v7M68 110l2 6&quot; stroke=&quot;#b9a983&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;&#x27;
+  };
+  const art = key =&gt; ART[key] ? &#x27;&lt;svg viewBox=&quot;0 0 120 120&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&#x27; + ART[key] + &quot;&lt;/svg&gt;&quot; : &quot;&quot;;
+
+  class CoreError extends Error {}
+  const fail = m =&gt; { throw new CoreError(m); };
+  const clean = (v, max) =&gt; String(v == null ? &quot;&quot; : v).replace(/\s+/g, &quot; &quot;).trim().slice(0, max || 200);
+
+  function randomHex(bytes) {
+    const a = new Uint8Array(bytes);
+    globalThis.crypto.getRandomValues(a);
+    return Array.from(a, b =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+  }
+
+  function normalizeTrx(v) { return String(v == null ? &quot;&quot; : v).replace(/\s+/g, &quot;&quot;).toUpperCase(); }
+
+  // Returns &quot;&quot; when the ID looks right, otherwise a message for the customer.
+  function checkTrx(method, raw) {
+    const t = TRX[method];
+    if (!t) return &quot;&quot;;
+    const label = METHODS[method].label;
+    const v = normalizeTrx(raw);
+    if (!v) return &quot;Enter the transaction ID from your &quot; + label + &quot; confirmation message.&quot;;
+    if (!t.re.test(v)) return t.hint;
+    if (!/[A-Z]/.test(v) || !/[0-9]/.test(v) || new Set(v.split(&quot;&quot;)).size &lt; 5)
+      return &quot;That doesn&#x27;t look like a real transaction ID. Copy it exactly from your &quot; + label + &quot; confirmation message.&quot;;
+    return &quot;&quot;;
+  }
+
+  function paymentInfo() {
+    return {
+      number: PAYMENT_NUMBER,
+      methods: Object.keys(METHODS).map(id =&gt; ({ id, label: METHODS[id].label, online: METHODS[id].online }))
+    };
+  }
+
+  function publicProducts(db) {
+    return db.products.map(p =&gt; ({
+      id: p.id, name: p.name, unit: p.unit || &quot;&quot;, description: p.description, price: p.price,
+      stock: p.stock, images: imagesOf(p), media: imagesOf(p)[0] || &quot;&quot;, art: p.art || &quot;&quot;, emoji: p.emoji || &quot;&quot;, colors: p.colors || &quot;&quot;
+    }));
+  }
+
+  // Customer places an order. Throws CoreError with a readable message when something is wrong.
+  function placeOrder(db, input) {
+    input = input || {};
+    const customerName = clean(input.customerName, 80);
+    const phone = clean(input.phone, 20);
+    const address = clean(input.address, 300);
+    const method = String(input.paymentMethod || &quot;&quot;);
+    if (!customerName || !address) fail(&quot;Please enter your name and delivery address.&quot;);
+    if (!PHONE_RE.test(phone)) fail(&quot;Enter a valid 11-digit phone number, like 01712345678.&quot;);
+    if (!METHODS[method]) fail(&quot;Choose a payment method.&quot;);
+
+    let senderNumber = &quot;&quot;, transactionId = &quot;&quot;;
+    if (METHODS[method].online) {
+      senderNumber = clean(input.senderNumber, 20);
+      if (!PHONE_RE.test(senderNumber)) fail(&quot;Enter the &quot; + METHODS[method].label + &quot; number you paid from (11 digits).&quot;);
+      transactionId = normalizeTrx(input.transactionId);
+      const err = checkTrx(method, transactionId);
+      if (err) fail(err);
+      if (db.orders.some(o =&gt; o.transactionId === transactionId &amp;&amp; o.status !== &quot;Cancelled&quot;))
+        fail(&quot;This transaction ID has already been used for another order.&quot;);
+    }
+
+    const want = new Map();
+    for (const it of Array.isArray(input.items) ? input.items : []) {
+      const q = Number(it &amp;&amp; it.quantity);
+      if (!Number.isInteger(q) || q &lt; 1 || q &gt; 99) fail(&quot;Check the quantity of each item in your cart.&quot;);
+      const id = String(it.id);
+      want.set(id, (want.get(id) || 0) + q);
+    }
+    if (!want.size) fail(&quot;Your cart is empty.&quot;);
+
+    let total = 0;
+    const lines = [];
+    for (const [id, q] of want) {
+      const p = db.products.find(x =&gt; x.id === id);
+      if (!p) fail(&quot;A product in your cart is no longer available.&quot;);
+      if (p.stock &lt; q) fail(p.stock ? &quot;Only &quot; + p.stock + &quot; of &quot; + p.name + &quot; left.&quot; : p.name + &quot; is out of stock.&quot;);
+      total += p.price * q;
+      lines.push({ id: p.id, name: p.unit ? p.name + &quot; (&quot; + p.unit + &quot;)&quot; : p.name, price: p.price, quantity: q });
+    }
+    lines.forEach(l =&gt; { db.products.find(x =&gt; x.id === l.id).stock -= l.quantity; });
+
+    const order = {
+      id: &quot;ORD-&quot; + randomHex(4).toUpperCase(),
+      createdAt: new Date().toISOString(),
+      customerName, phone, address,
+      items: lines, total,
+      paymentMethod: method, senderNumber, transactionId,
+      status: &quot;Pending&quot;
+    };
+    db.orders.push(order);
+    return order;
+  }
+
+  // Admin changes an order&#x27;s status. Cancelling puts the items back in stock.
+  function setStatus(db, id, status) {
+    const o = db.orders.find(x =&gt; x.id === id);
+    if (!o) fail(&quot;Order not found.&quot;);
+    if (!STATUSES.includes(status)) fail(&quot;Unknown status.&quot;);
+    if (o.status === status) return o;
+    if (o.status === &quot;Cancelled&quot;) fail(&quot;A cancelled order can&#x27;t be reopened.&quot;);
+    if (o.status === &quot;Delivered&quot;) fail(&quot;A delivered order can&#x27;t be changed.&quot;);
+    if (status === &quot;Cancelled&quot;) {
+      o.items.forEach(i =&gt; { const p = db.products.find(x =&gt; x.id === i.id); if (p) p.stock += i.quantity; });
+    }
+    o.status = status;
+    o.updatedAt = new Date().toISOString();
+    return o;
+  }
+
+  const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+  // Create (id null) or update a product.
+  // Photos: addImages (data URLs from the gallery), removeImages (urls), coverImage (url to show first).
+  function saveProduct(db, id, input, opts) {
+    input = input || {};
+    const o = Object.assign({ saveImage: x =&gt; x, removeImage: () =&gt; {} }, opts);
+    const p = id ? db.products.find(x =&gt; x.id === id) : null;
+    if (id &amp;&amp; !p) fail(&quot;Product not found.&quot;);
+
+    const name = input.name !== undefined || !p ? clean(input.name, 80) : p.name;
+    if (!name) fail(&quot;Enter a product name.&quot;);
+    const rawPrice = input.price;
+    const price = rawPrice === undefined || rawPrice === &quot;&quot; || rawPrice === null ? (p ? p.price : NaN) : Number(rawPrice);
+    if (!Number.isFinite(price) || price &lt; 0 || price &gt; 10000000) fail(&quot;Enter a valid price.&quot;);
+    const rawStock = input.stock;
+    const stock = rawStock === undefined || rawStock === &quot;&quot; || rawStock === null ? (p ? p.stock : 0) : Number(rawStock);
+    if (!Number.isInteger(stock) || stock &lt; 0 || stock &gt; 1000000) fail(&quot;Stock must be a whole number, 0 or more.&quot;);
+    const description = input.description !== undefined ? clean(input.description, 400) : (p ? p.description : &quot;&quot;);
+    const unit = input.unit !== undefined ? clean(input.unit, 24) : (p ? p.unit || &quot;&quot; : &quot;&quot;);
+
+    const current = p ? imagesOf(p) : [];
+    const removeList = (Array.isArray(input.removeImages) ? input.removeImages : []).filter(u =&gt; current.includes(u));
+    const addList = Array.isArray(input.addImages) ? input.addImages.slice() : [];
+    if (input.image) addList.push(input.image);
+    for (const img of addList)
+      if (typeof img !== &quot;string&quot; || !IMG_RE.test(img) || img.length &gt; 7000000) fail(&quot;Choose JPG, PNG, WebP or GIF photos under 5 MB each.&quot;);
+    if (current.length - removeList.length + addList.length &gt; MAX_IMAGES) fail(&quot;A product can have up to &quot; + MAX_IMAGES + &quot; photos.&quot;);
+    const cover = typeof input.coverImage === &quot;string&quot; ? input.coverImage : &quot;&quot;;
+
+    const target = p || { id: &quot;p&quot; + randomHex(6), emoji: &quot;🛍️&quot;, colors: &quot;#d9c3a0,#b99a6e&quot;, art: &quot;&quot;, createdAt: new Date().toISOString() };
+    if (!p) db.products.push(target);
+    target.name = name; target.price = price; target.stock = stock; target.description = description; target.unit = unit;
+
+    let images = current.filter(u =&gt; !removeList.includes(u)).concat(addList.map(img =&gt; o.saveImage(img)));
+    if (cover &amp;&amp; images.includes(cover)) images = [cover].concat(images.filter(u =&gt; u !== cover));
+    removeList.forEach(u =&gt; o.removeImage(u));
+    target.images = images;
+    target.media = images[0] || &quot;&quot;;
+    return target;
+  }
+
+  function deleteProduct(db, id, opts) {
+    const o = Object.assign({ removeImage: () =&gt; {} }, opts);
+    const p = db.products.find(x =&gt; x.id === id);
+    if (!p) fail(&quot;Product not found.&quot;);
+    db.products = db.products.filter(x =&gt; x.id !== id);
+    imagesOf(p).forEach(u =&gt; o.removeImage(u));
+  }
+
+  function summary(db) {
+    const done = db.orders.filter(o =&gt; o.status === &quot;Delivered&quot;);
+    return {
+      totalOrders: db.orders.length,
+      pending: db.orders.filter(o =&gt; o.status === &quot;Pending&quot;).length,
+      delivered: done.length,
+      sales: done.reduce((s, o) =&gt; s + o.total, 0),
+      products: db.products.length,
+      lowStock: db.products.filter(p =&gt; p.stock &lt;= 3).length
+    };
+  }
+
+  // Sample catalogue. Prices and stock are placeholders: change them in the admin app.
+  function seed(opts) {
+    opts = opts || {};
+    const stamp = &quot;2026-01-01T00:00:00.000Z&quot;;
+    const products = [
+      [&quot;Cashew Nuts&quot;, &quot;500 g&quot;, &quot;Whole, crunchy and lightly sweet. Good for snacking, curries and desserts.&quot;, 850, 25, &quot;cashew&quot;, &quot;#f6e6c6,#e4c186&quot;],
+      [&quot;Almonds (Kath Badam)&quot;, &quot;500 g&quot;, &quot;Crisp, naturally sweet almonds. Eat them plain or soak overnight.&quot;, 780, 30, &quot;almond&quot;, &quot;#efd9bf,#d2a97c&quot;],
+      [&quot;Walnuts (Akhrot)&quot;, &quot;500 g&quot;, &quot;Rich, buttery walnuts. Great for breakfast bowls and baking.&quot;, 900, 18, &quot;walnut&quot;, &quot;#e3cdae,#b99569&quot;],
+      [&quot;Black Garlic&quot;, &quot;100 g&quot;, &quot;Slow-aged whole bulbs: soft, sweet and savoury, with no sharp bite.&quot;, 450, 12, &quot;blackgarlic&quot;, &quot;#e0d3e4,#b9a4c2&quot;],
+      [&quot;Garlic (Roshun)&quot;, &quot;500 g&quot;, &quot;Fresh, pungent garlic for everyday cooking.&quot;, 160, 40, &quot;garlic&quot;, &quot;#f3ecdc,#dccfb2&quot;]
+    ].map((p, i) =&gt; ({
+      id: &quot;p&quot; + (1000 + i), name: p[0], unit: p[1], description: p[2], price: p[3], stock: p[4],
+      art: p[5], colors: p[6], emoji: &quot;🛍️&quot;, images: [], media: &quot;&quot;, createdAt: stamp
+    }));
+    const db = { products, orders: [] };
+    if (opts.sampleOrders) {
+      const mk = (minsAgo, cust, phone, addr, items, method, sender, trx, status) =&gt; {
+        const lines = items.map(([id, q]) =&gt; {
+          const p = products.find(x =&gt; x.id === id); p.stock -= q;
+          return { id: p.id, name: p.name + &quot; (&quot; + p.unit + &quot;)&quot;, price: p.price, quantity: q };
+        });
+        db.orders.push({
+          id: &quot;ORD-&quot; + randomHex(4).toUpperCase(),
+          createdAt: new Date(Date.now() - minsAgo * 60000).toISOString(),
+          customerName: cust, phone, address: addr, items: lines,
+          total: lines.reduce((s, l) =&gt; s + l.price * l.quantity, 0),
+          paymentMethod: method, senderNumber: sender, transactionId: trx, status
+        });
+      };
+      mk(20, &quot;Rahim Uddin&quot;, &quot;01712345678&quot;, &quot;House 12, Road 4, Mirpur, Dhaka&quot;, [[&quot;p1000&quot;, 1]], &quot;bkash&quot;, &quot;01712345678&quot;, &quot;8N7A6D5C4B&quot;, &quot;Pending&quot;);
+      mk(130, &quot;Nusrat Jahan&quot;, &quot;01819876543&quot;, &quot;Zindabazar, Sylhet&quot;, [[&quot;p1001&quot;, 2]], &quot;cod&quot;, &quot;&quot;, &quot;&quot;, &quot;Pending&quot;);
+      mk(1500, &quot;Karim Hossain&quot;, &quot;01911223344&quot;, &quot;Agrabad, Chattogram&quot;, [[&quot;p1003&quot;, 1]], &quot;nagad&quot;, &quot;01911223344&quot;, &quot;72GQ8E4M&quot;, &quot;Confirmed&quot;);
+    }
+    return db;
+  }
+
+  return {
+    PAYMENT_NUMBER, METHODS, STATUSES, PHONE_RE, MAX_IMAGES, CoreError, art, imagesOf,
+    checkTrx, normalizeTrx, paymentInfo, publicProducts,
+    placeOrder, setStatus, saveProduct, deleteProduct, summary, seed
+  };
+});
+&lt;/script&gt;
+&lt;script&gt;// Browser side API for both pages. Real sites talk to the server; the preview talks to browser storage.
+(function () {
+  &quot;use strict&quot;;
+  const core = window.AriseCore;
+
+  async function http(method, url, body) {
+    const r = await fetch(url, {
+      method, credentials: &quot;same-origin&quot;,
+      headers: body ? { &quot;Content-Type&quot;: &quot;application/json&quot; } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const err = new Error(d.error || &quot;Something went wrong. Please try again.&quot;);
+      err.status = r.status;
+      throw err;
+    }
+    return d;
+  }
+
+  const httpApi = {
+    demo: false,
+    products: () =&gt; http(&quot;GET&quot;, &quot;/api/products&quot;),
+    paymentInfo: () =&gt; http(&quot;GET&quot;, &quot;/api/payment-info&quot;),
+    placeOrder: b =&gt; http(&quot;POST&quot;, &quot;/api/orders&quot;, b),
+    me: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/me&quot;),
+    login: (u, p) =&gt; http(&quot;POST&quot;, &quot;/api/admin/login&quot;, { username: u, password: p }),
+    logout: () =&gt; http(&quot;POST&quot;, &quot;/api/admin/logout&quot;),
+    listProducts: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/products&quot;),
+    saveProduct: (id, b) =&gt; id ? http(&quot;PUT&quot;, &quot;/api/admin/products/&quot; + encodeURIComponent(id), b) : http(&quot;POST&quot;, &quot;/api/admin/products&quot;, b),
+    deleteProduct: id =&gt; http(&quot;DELETE&quot;, &quot;/api/admin/products/&quot; + encodeURIComponent(id)),
+    orders: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/orders&quot;),
+    setStatus: (id, status) =&gt; http(&quot;PUT&quot;, &quot;/api/admin/orders/&quot; + encodeURIComponent(id), { status }),
+    summary: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/summary&quot;)
+  };
+
+  // Preview mode: same rules (core.js), data kept in this browser only.
+  // When the shop and the admin run side by side in one preview page, they share one data object
+  // (window.parent.__arise), so an order placed in the shop shows up in the admin at once.
+  function demoApi(role) {
+    const KEY = window.ARISE_DB_KEY || (role === &quot;admin&quot; ? &quot;arise-admin-demo-2&quot; : &quot;arise-store-demo-2&quot;);
+    const holder = (function () {
+      try { if (window.parent !== window &amp;&amp; window.parent.__arise) return window.parent.__arise; } catch (e) {}
+      return {};
+    })();
+    let persist = true;
+    try { localStorage.setItem(&quot;arise-probe&quot;, &quot;1&quot;); localStorage.removeItem(&quot;arise-probe&quot;); } catch (e) { persist = false; }
+    const withSamples = window.ARISE_SAMPLES !== undefined ? !!window.ARISE_SAMPLES : role === &quot;admin&quot;;
+    const fresh = () =&gt; core.seed({ sampleOrders: withSamples });
+    const load = () =&gt; {
+      if (holder.mem) return holder.mem;
+      try { const s = localStorage.getItem(KEY); if (s) return (holder.mem = JSON.parse(s)); } catch (e) {}
+      return (holder.mem = fresh());
+    };
+    const save = () =&gt; {
+      if (!persist) return;
+      try { localStorage.setItem(KEY, JSON.stringify(holder.mem)); }
+      catch (e) { throw new Error(&quot;Browser storage is full. Use a smaller photo or reset the demo data.&quot;); }
+    };
+    // Run a change; on any error put the data back exactly as it was.
+    const commit = fn =&gt; {
+      const db = load(), snap = JSON.stringify(db);
+      try { const r = fn(db); save(); return r; }
+      catch (e) { holder.mem = JSON.parse(snap); throw e; }
+    };
+    const need = () =&gt; { if (!holder.admin) { const e = new Error(&quot;Please log in.&quot;); e.status = 401; throw e; } };
+    return {
+      demo: true,
+      persistent: () =&gt; persist,
+      products: async () =&gt; core.publicProducts(load()),
+      paymentInfo: async () =&gt; core.paymentInfo(),
+      placeOrder: async b =&gt; commit(db =&gt; {
+        const o = core.placeOrder(db, b);
+        return { success: true, orderId: o.id, total: o.total, paymentMethod: o.paymentMethod };
+      }),
+      me: async () =&gt; ({ admin: !!holder.admin }),
+      login: async (u, p) =&gt; {
+        // Only a salted hash of the login is kept here, never the password itself.
+        const hex = b =&gt; Array.from(new Uint8Array(b)).map(x =&gt; x.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+        const salt = new Uint8Array(&quot;185c7030bc0128050b79a698f18606d0&quot;.match(/../g).map(x =&gt; parseInt(x, 16)));
+        let ok = false;
+        try {
+          const key = await crypto.subtle.importKey(&quot;raw&quot;, new TextEncoder().encode(String(u).trim() + &quot;\u0000&quot; + p), &quot;PBKDF2&quot;, false, [&quot;deriveBits&quot;]);
+          ok = hex(await crypto.subtle.deriveBits({ name: &quot;PBKDF2&quot;, salt, iterations: 150000, hash: &quot;SHA-256&quot; }, key, 256)) === &quot;3211b032183f3e77d89b9b721e3dd6f27001f733b0fb1f9137f78f89ffba212f&quot;;
+        } catch (x) {}
+        if (ok) { holder.admin = true; return { success: true }; }
+        const e = new Error(&quot;Wrong username or password.&quot;); e.status = 401; throw e;
+      },
+      logout: async () =&gt; { holder.admin = false; return { success: true }; },
+      listProducts: async () =&gt; { need(); return load().products; },
+      saveProduct: async (id, b) =&gt; { need(); return { success: true, product: commit(db =&gt; core.saveProduct(db, id || null, b)) }; },
+      deleteProduct: async id =&gt; { need(); commit(db =&gt; core.deleteProduct(db, id)); return { success: true }; },
+      orders: async () =&gt; { need(); return load().orders; },
+      setStatus: async (id, status) =&gt; { need(); commit(db =&gt; core.setStatus(db, id, status)); return { success: true }; },
+      summary: async () =&gt; { need(); return core.summary(load()); },
+      reset: async () =&gt; { holder.mem = fresh(); save(); }
+    };
+  }
+
+  window.AriseAPI = window.ARISE_DEMO ? demoApi(window.ARISE_ROLE || &quot;store&quot;) : httpApi;
+})();
+&lt;/script&gt;
+&lt;script&gt;
+(function(){
+const core = window.AriseCore, api = window.AriseAPI, DEMO = !!window.ARISE_DEMO;
+const $ = s =&gt; document.querySelector(s);
+const tk = n =&gt; &quot;৳&quot; + Number(n).toLocaleString(&quot;en-US&quot;);
+const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; ({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&#x27;&quot;&#x27;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#39;&quot;}[c]));
+let products = [], pay = {number:&quot;&quot;, methods:[]}, cart = [], method = &quot;bkash&quot;, viewing = null, lastFocus = null;
+let form = DEMO ? {name:&quot;Rahim Uddin&quot;, phone:&quot;01712345678&quot;, address:&quot;Mirpur, Dhaka&quot;, sender:&quot;01712345678&quot;, trx:&quot;&quot;} : {name:&quot;&quot;, phone:&quot;&quot;, address:&quot;&quot;, sender:&quot;&quot;, trx:&quot;&quot;};
+try { cart = JSON.parse(localStorage.getItem(&quot;arise-cart&quot;) || &quot;[]&quot;); } catch(e) {}
+const reduceMotion = () =&gt; window.matchMedia &amp;&amp; window.matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches;
+const HERO = [[&quot;cashew&quot;,&quot;#f6e6c6,#e4c186&quot;],[&quot;almond&quot;,&quot;#efd9bf,#d2a97c&quot;],[&quot;walnut&quot;,&quot;#e3cdae,#b99569&quot;],[&quot;blackgarlic&quot;,&quot;#e0d3e4,#b9a4c2&quot;],[&quot;garlic&quot;,&quot;#f3ecdc,#dccfb2&quot;]];
+
+const gradOf = p =&gt; { const c = (p.colors || &quot;#d9c3a0,#b99a6e&quot;).split(&quot;,&quot;); return &quot;linear-gradient(135deg,&quot; + c[0] + &quot;,&quot; + (c[1] || c[0]) + &quot;)&quot;; };
+// One picture of a product: its photo number i, or the drawn picture / emoji when it has no photos.
+function visual(p, i){
+  const src = (p.images || [])[i || 0];
+  if (src) return &#x27;&lt;img class=&quot;pic&quot; src=&quot;&#x27; + esc(src) + &#x27;&quot; alt=&quot;&#x27; + esc(p.name) + &#x27;&quot; loading=&quot;lazy&quot;&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;pic art&quot; style=&quot;background:&#x27; + gradOf(p) + &#x27;&quot;&gt;&#x27; + (core.art(p.art) || esc(p.emoji || &quot;🛍️&quot;)) + &#x27;&lt;/div&gt;&#x27;;
+}
+const saveCart = () =&gt; { try { localStorage.setItem(&quot;arise-cart&quot;, JSON.stringify(cart)); } catch(e) {} $(&quot;#count&quot;).textContent = cart.reduce((s, i) =&gt; s + i.quantity, 0); };
+
+async function load(){
+  try { [products, pay] = await Promise.all([api.products(), api.paymentInfo()]); }
+  catch(e) { $(&quot;#view&quot;).innerHTML = &#x27;&lt;p class=&quot;msg err&quot; style=&quot;margin-top:30px&quot;&gt;Could not load products. Please refresh the page.&lt;/p&gt;&#x27;; return; }
+  cart = cart.filter(i =&gt; products.some(p =&gt; p.id === i.id));
+  saveCart(); renderShop();
+}
+function renderShop(){
+  $(&quot;#view&quot;).innerHTML = &#x27;&lt;section class=&quot;hero&quot;&gt;&lt;div&gt;&lt;h1&gt;Nuts and garlic, from our shelf to your door.&lt;/h1&gt;&#x27; +
+    &#x27;&lt;p&gt;Cashew, almond, walnut, black garlic and everyday garlic. Pay with bKash or Nagad, or pay cash when your order arrives.&lt;/p&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;chips&quot; aria-hidden=&quot;true&quot;&gt;&#x27; + HERO.map(h =&gt; { const c = h[1].split(&quot;,&quot;); return &#x27;&lt;div class=&quot;chip&quot; style=&quot;background:linear-gradient(135deg,&#x27; + c[0] + &#x27;,&#x27; + c[1] + &#x27;)&quot;&gt;&#x27; + core.art(h[0]) + &#x27;&lt;/div&gt;&#x27;; }).join(&quot;&quot;) + &#x27;&lt;/div&gt;&lt;/section&gt;&#x27; +
+    &#x27;&lt;h2 class=&quot;sec&quot;&gt;Shop&lt;/h2&gt;&#x27; +
+    (products.length ? &#x27;&lt;div class=&quot;grid&quot;&gt;&#x27; + products.map(p =&gt; {
+      const n = (p.images || []).length;
+      return &#x27;&lt;article class=&quot;card&quot;&gt;&lt;button class=&quot;media&quot; type=&quot;button&quot; data-open=&quot;&#x27; + esc(p.id) + &#x27;&quot; aria-label=&quot;View photos of &#x27; + esc(p.name) + &#x27;&quot;&gt;&#x27; + visual(p, 0) +
+        (n &gt; 1 ? &#x27;&lt;span class=&quot;count&quot;&gt;&#x27; + n + &#x27; photos&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/button&gt;&lt;div class=&quot;in&quot;&gt;&#x27; +
+        &#x27;&lt;h3&gt;&lt;button class=&quot;linkbtn&quot; type=&quot;button&quot; data-open=&quot;&#x27; + esc(p.id) + &#x27;&quot;&gt;&#x27; + esc(p.name) + &#x27;&lt;/button&gt;&lt;/h3&gt;&#x27; +
+        (p.unit ? &#x27;&lt;span class=&quot;unit&quot;&gt;&#x27; + esc(p.unit) + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;p class=&quot;d&quot;&gt;&#x27; + esc(p.description) + &#x27;&lt;/p&gt;&#x27; +
+        &#x27;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;price&quot;&gt;&#x27; + tk(p.price) + &#x27;&lt;/span&gt;&lt;span class=&quot;stock &#x27; + (p.stock ? &quot;&quot; : &quot;out&quot;) + &#x27;&quot;&gt;&#x27; + (p.stock ? &quot;In stock&quot; : &quot;Out of stock&quot;) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; +
+        &#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; &#x27; + (p.stock ? &quot;&quot; : &quot;disabled&quot;) + &#x27; data-add=&quot;&#x27; + esc(p.id) + &#x27;&quot;&gt;Add to cart&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;&#x27;;
+    }).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&lt;p class=&quot;hint&quot;&gt;No products yet. Please check back soon.&lt;/p&gt;&#x27;) +
+    (DEMO ? &#x27;&lt;p class=&quot;note&quot;&gt;Preview: prices and stock are samples. Orders placed here stay in your browser only.&lt;/p&gt;&#x27; : &#x27;&lt;p class=&quot;note&quot;&gt;Questions about an order? Call or message us with your order number.&lt;/p&gt;&#x27;);
+}
+
+/* ---- photo viewer ---- */
+function viewerHtml(p){
+  const imgs = p.images || [], n = Math.max(1, imgs.length);
+  const slides = Array.from({length: n}, (_, i) =&gt; &#x27;&lt;div class=&quot;slide&quot;&gt;&#x27; + visual(p, i) + &#x27;&lt;/div&gt;&#x27;).join(&quot;&quot;);
+  const many = imgs.length &gt; 1;
+  return &#x27;&lt;div class=&quot;stage&quot;&gt;&lt;button class=&quot;vclose&quot; type=&quot;button&quot; data-vclose aria-label=&quot;Close&quot;&gt;✕&lt;/button&gt;&#x27; +
+    &#x27;&lt;div class=&quot;slides&quot; id=&quot;slides&quot; tabindex=&quot;0&quot; aria-label=&quot;Photos of &#x27; + esc(p.name) + &#x27;&quot;&gt;&#x27; + slides + &#x27;&lt;/div&gt;&#x27; +
+    (many ? &#x27;&lt;button class=&quot;nav prev&quot; type=&quot;button&quot; data-step=&quot;-1&quot; aria-label=&quot;Previous photo&quot;&gt;‹&lt;/button&gt;&lt;button class=&quot;nav next&quot; type=&quot;button&quot; data-step=&quot;1&quot; aria-label=&quot;Next photo&quot;&gt;›&lt;/button&gt;&#x27; +
+      &#x27;&lt;span class=&quot;counter&quot; id=&quot;counter&quot;&gt;1 / &#x27; + n + &#x27;&lt;/span&gt;&#x27; +
+      &#x27;&lt;div class=&quot;thumbs&quot;&gt;&#x27; + imgs.map((u, i) =&gt; &#x27;&lt;button class=&quot;thumb&quot; type=&quot;button&quot; data-slide=&quot;&#x27; + i + &#x27;&quot; aria-label=&quot;Photo &#x27; + (i + 1) + &#x27;&quot;&#x27; + (i === 0 ? &#x27; aria-current=&quot;true&quot;&#x27; : &quot;&quot;) + &#x27;&gt;&lt;img src=&quot;&#x27; + esc(u) + &#x27;&quot; alt=&quot;&quot;&gt;&lt;/button&gt;&#x27;).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+    &#x27;&lt;/div&gt;&lt;div class=&quot;vinfo&quot;&gt;&lt;h2&gt;&#x27; + esc(p.name) + &#x27;&lt;/h2&gt;&#x27; + (p.unit ? &#x27;&lt;span class=&quot;unit&quot;&gt;&#x27; + esc(p.unit) + &#x27;&lt;/span&gt;&#x27; : &#x27;&#x27;) +
+    &#x27;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;price&quot;&gt;&#x27; + tk(p.price) + &#x27;&lt;/span&gt;&lt;span class=&quot;stock &#x27; + (p.stock ? &quot;&quot; : &quot;out&quot;) + &#x27;&quot;&gt;&#x27; + (p.stock ? &quot;In stock&quot; : &quot;Out of stock&quot;) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;p style=&quot;color:var(--mute)&quot;&gt;&#x27; + esc(p.description) + &#x27;&lt;/p&gt;&#x27; +
+    &#x27;&lt;div class=&quot;vbtns&quot;&gt;&lt;button class=&quot;pri&quot; type=&quot;button&quot; &#x27; + (p.stock ? &quot;&quot; : &quot;disabled&quot;) + &#x27; data-vadd=&quot;&#x27; + esc(p.id) + &#x27;&quot;&gt;Add to cart&lt;/button&gt;&lt;button type=&quot;button&quot; data-vclose&gt;Back to shop&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+}
+function openViewer(id, from){
+  const p = products.find(x =&gt; x.id === id); if (!p) return;
+  viewing = p; lastFocus = from || null;
+  $(&quot;#vbox&quot;).innerHTML = viewerHtml(p);
+  $(&quot;#vscrim&quot;).classList.add(&quot;open&quot;); document.documentElement.style.overflow = &quot;hidden&quot;;
+  $(&quot;#slides&quot;).addEventListener(&quot;scroll&quot;, onSlide, { passive: true });
+  const c = $(&quot;.vclose&quot;); if (c) c.focus();
+}
+function closeViewer(){
+  $(&quot;#vscrim&quot;).classList.remove(&quot;open&quot;); document.documentElement.style.overflow = &quot;&quot;; viewing = null;
+  if (lastFocus &amp;&amp; lastFocus.isConnected) lastFocus.focus();
+}
+const slideCount = () =&gt; viewing ? Math.max(1, (viewing.images || []).length) : 1;
+function curSlide(){ const s = $(&quot;#slides&quot;); return s ? Math.round(s.scrollLeft / Math.max(1, s.clientWidth)) : 0; }
+function slideTo(i){
+  const s = $(&quot;#slides&quot;), n = slideCount(); if (!s) return;
+  i = (i + n) % n;
+  s.scrollTo({ left: i * s.clientWidth, behavior: reduceMotion() ? &quot;auto&quot; : &quot;smooth&quot; });
+}
+function onSlide(){
+  const i = curSlide(), c = $(&quot;#counter&quot;);
+  if (c) c.textContent = (i + 1) + &quot; / &quot; + slideCount();
+  document.querySelectorAll(&quot;.thumb&quot;).forEach((t, k) =&gt; t.setAttribute(&quot;aria-current&quot;, String(k === i)));
+}
+
+/* ---- cart and checkout ---- */
+function grab(){
+  const g = id =&gt; { const el = $(id); return el ? el.value : null; };
+  const v = { name: g(&quot;#cn&quot;), phone: g(&quot;#cp&quot;), address: g(&quot;#ca&quot;), sender: g(&quot;#cs&quot;), trx: g(&quot;#ct&quot;) };
+  for (const k in v) if (v[k] !== null) form[k] = v[k];
+}
+function openCart(){
+  grab();
+  const lines = cart.map(i =&gt; ({ i, p: products.find(x =&gt; x.id === i.id) })).filter(x =&gt; x.p);
+  const total = lines.reduce((s, x) =&gt; s + x.p.price * x.i.quantity, 0);
+  let h = &#x27;&lt;button type=&quot;button&quot; data-close style=&quot;align-self:flex-end&quot;&gt;Close&lt;/button&gt;&lt;h2&gt;Your cart&lt;/h2&gt;&#x27;;
+  if (!lines.length) h += &#x27;&lt;p class=&quot;hint&quot;&gt;Your cart is empty.&lt;/p&gt;&#x27;;
+  else {
+    h += lines.map(({i, p}) =&gt; &#x27;&lt;div class=&quot;ci&quot;&gt;&lt;div class=&quot;mini&quot;&gt;&#x27; + visual(p, 0) + &#x27;&lt;/div&gt;&lt;b&gt;&#x27; + esc(p.name) + &#x27;&lt;br&gt;&lt;small style=&quot;color:var(--mute)&quot;&gt;&#x27; + (p.unit ? esc(p.unit) + &quot; · &quot; : &quot;&quot;) + tk(p.price) + &#x27;&lt;/small&gt;&lt;/b&gt;&#x27; +
+      &#x27;&lt;div class=&quot;qty&quot;&gt;&lt;button type=&quot;button&quot; data-chg=&quot;&#x27; + esc(p.id) + &#x27;&quot; data-d=&quot;-1&quot; aria-label=&quot;Decrease quantity&quot;&gt;−&lt;/button&gt;&#x27; + i.quantity +
+      &#x27;&lt;button type=&quot;button&quot; data-chg=&quot;&#x27; + esc(p.id) + &#x27;&quot; data-d=&quot;1&quot; aria-label=&quot;Increase quantity&quot;&gt;+&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;).join(&quot;&quot;);
+    h += &#x27;&lt;div class=&quot;total&quot;&gt;&lt;span&gt;Total&lt;/span&gt;&lt;span&gt;&#x27; + tk(total) + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27;;
+    h += &#x27;&lt;div&gt;&lt;label for=&quot;cn&quot;&gt;Your name&lt;/label&gt;&lt;input id=&quot;cn&quot; autocomplete=&quot;name&quot; value=&quot;&#x27; + esc(form.name) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;label for=&quot;cp&quot;&gt;Phone number&lt;/label&gt;&lt;input id=&quot;cp&quot; inputmode=&quot;numeric&quot; autocomplete=&quot;tel&quot; placeholder=&quot;01XXXXXXXXX&quot; value=&quot;&#x27; + esc(form.phone) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;label for=&quot;ca&quot;&gt;Delivery address&lt;/label&gt;&lt;textarea id=&quot;ca&quot; rows=&quot;2&quot; autocomplete=&quot;street-address&quot;&gt;&#x27; + esc(form.address) + &#x27;&lt;/textarea&gt;&lt;/div&gt;&#x27;;
+    h += &#x27;&lt;fieldset&gt;&lt;legend&gt;Payment method&lt;/legend&gt;&lt;div class=&quot;methods&quot;&gt;&#x27; + pay.methods.map(m =&gt;
+      &#x27;&lt;label class=&quot;opt&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;pm&quot; value=&quot;&#x27; + m.id + &#x27;&quot;&#x27; + (m.id === method ? &quot; checked&quot; : &quot;&quot;) + &#x27;&gt;&#x27; + esc(m.label) + &#x27;&lt;/label&gt;&#x27;).join(&quot;&quot;) + &#x27;&lt;/div&gt;&lt;/fieldset&gt;&#x27;;
+    const m = core.METHODS[method];
+    if (m.online) {
+      h += &#x27;&lt;div class=&quot;box&quot;&gt;Pay with &lt;b&gt;&#x27; + m.label + &#x27;&lt;/b&gt;:&lt;ol&gt;&lt;li&gt;Open &#x27; + m.label + &#x27; and choose &lt;b&gt;Send Money&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Send &lt;b&gt;&#x27; + tk(total) + &#x27;&lt;/b&gt; to &lt;strong&gt;&#x27; + esc(pay.number) + &#x27;&lt;/strong&gt;.&lt;/li&gt;&#x27; +
+        &#x27;&lt;li&gt;Copy the transaction ID from the confirmation message and enter it below.&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;&#x27; +
+        &#x27;&lt;div&gt;&lt;label for=&quot;cs&quot;&gt;&#x27; + m.label + &#x27; number you paid from&lt;/label&gt;&lt;input id=&quot;cs&quot; inputmode=&quot;numeric&quot; placeholder=&quot;01XXXXXXXXX&quot; value=&quot;&#x27; + esc(form.sender) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+        &#x27;&lt;div&gt;&lt;label for=&quot;ct&quot;&gt;Transaction ID&lt;/label&gt;&lt;input id=&quot;ct&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;characters&quot; spellcheck=&quot;false&quot; maxlength=&quot;12&quot; placeholder=&quot;e.g. 8N7A6D5C4B&quot; value=&quot;&#x27; + esc(form.trx) + &#x27;&quot;&gt;&#x27; +
+        &#x27;&lt;div class=&quot;help mute&quot; id=&quot;ctHelp&quot;&gt;&#x27; + (DEMO ? &quot;Preview: try 1234567890 (rejected) or &quot; + (method === &quot;bkash&quot; ? &quot;8N7A6D5C4B&quot; : &quot;72GQ8E4M&quot;) + &quot; (accepted).&quot; : &quot;&quot;) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+    } else {
+      h += &#x27;&lt;div class=&quot;box&quot;&gt;Pay &lt;b&gt;&#x27; + tk(total) + &#x27;&lt;/b&gt; in cash when your order arrives. We will call you to confirm the order before sending it.&lt;/div&gt;&#x27;;
+    }
+    h += &#x27;&lt;div id=&quot;out&quot;&gt;&lt;/div&gt;&lt;button class=&quot;pri&quot; type=&quot;button&quot; id=&quot;place&quot;&gt;&#x27; + (m.online ? &quot;Place order&quot; : &quot;Place order, pay on delivery&quot;) + &#x27;&lt;/button&gt;&#x27;;
+  }
+  $(&quot;#panel&quot;).innerHTML = h;
+  $(&quot;#scrim&quot;).classList.add(&quot;open&quot;);
+}
+const closeCart = () =&gt; $(&quot;#scrim&quot;).classList.remove(&quot;open&quot;);
+
+function trxHelp(final){
+  const el = $(&quot;#ctHelp&quot;), inp = $(&quot;#ct&quot;); if (!el || !inp) return;
+  const v = core.normalizeTrx(inp.value);
+  if (!v) { el.className = &quot;help mute&quot;; if (final) { el.textContent = core.checkTrx(method, v); el.className = &quot;help err&quot;; } return; }
+  const err = core.checkTrx(method, v);
+  if (err &amp;&amp; (final || v.length &gt;= 8)) { el.className = &quot;help err&quot;; el.textContent = err; }
+  else if (!err) { el.className = &quot;help ok&quot;; el.textContent = &quot;Format looks right. We still check it against our payment records.&quot;; }
+  else { el.className = &quot;help mute&quot;; el.textContent = &quot;&quot;; }
+}
+
+async function place(){
+  grab();
+  const btn = $(&quot;#place&quot;); btn.disabled = true; btn.textContent = &quot;Placing order…&quot;;
+  try {
+    const r = await api.placeOrder({ customerName: form.name, phone: form.phone, address: form.address, paymentMethod: method,
+      senderNumber: form.sender, transactionId: form.trx, items: cart });
+    cart = []; saveCart(); form.trx = &quot;&quot;; load();
+    const msg = r.paymentMethod === &quot;cod&quot;
+      ? &quot;Pay &quot; + tk(r.total) + &quot; in cash when your order arrives. We will call &quot; + esc(form.phone) + &quot; to confirm.&quot;
+      : &quot;We received your payment details. Your order is confirmed after we check the transaction ID against our payment records.&quot;;
+    $(&quot;#panel&quot;).innerHTML = &#x27;&lt;button type=&quot;button&quot; data-close style=&quot;align-self:flex-end&quot;&gt;Close&lt;/button&gt;&lt;h2&gt;Thank you!&lt;/h2&gt;&#x27; +
+      &#x27;&lt;div class=&quot;msg ok&quot;&gt;Order received.&lt;br&gt;Order number: &lt;b&gt;&#x27; + esc(r.orderId) + &#x27;&lt;/b&gt;&lt;/div&gt;&lt;p class=&quot;hint&quot;&gt;&#x27; + msg + &#x27;&lt;/p&gt;&#x27;;
+  } catch(e) {
+    $(&quot;#out&quot;).innerHTML = &#x27;&lt;div class=&quot;msg err&quot;&gt;&#x27; + esc(e.message) + &#x27;&lt;/div&gt;&#x27;;
+    btn.disabled = false; btn.textContent = core.METHODS[method].online ? &quot;Place order&quot; : &quot;Place order, pay on delivery&quot;;
+    if (core.METHODS[method].online) trxHelp(true);
+  }
+}
+function addToCart(id){
+  const p = products.find(x =&gt; x.id === id), it = cart.find(x =&gt; x.id === id);
+  if (it) { if (it.quantity &lt; p.stock) it.quantity++; } else cart.push({ id: p.id, quantity: 1 });
+  saveCart(); openCart();
+}
+
+document.addEventListener(&quot;click&quot;, e =&gt; {
+  const t = e.target.closest(&quot;button,#scrim,#vscrim&quot;); if (!t) return;
+  if (t.dataset.open) return openViewer(t.dataset.open, t);
+  if (t.dataset.slide !== undefined) return slideTo(Number(t.dataset.slide));
+  if (t.dataset.step) return slideTo(curSlide() + Number(t.dataset.step));
+  if ((t.id === &quot;vscrim&quot; &amp;&amp; e.target.id === &quot;vscrim&quot;) || t.hasAttribute(&quot;data-vclose&quot;)) return closeViewer();
+  if (t.dataset.vadd) { const id = t.dataset.vadd; lastFocus = null; closeViewer(); return addToCart(id); }
+  if (t.dataset.add) return addToCart(t.dataset.add);
+  if (t.dataset.chg) { const p = products.find(x =&gt; x.id === t.dataset.chg), it = cart.find(x =&gt; x.id === p.id);
+    it.quantity = Math.min(p.stock, it.quantity + Number(t.dataset.d)); if (it.quantity &lt; 1) cart = cart.filter(x =&gt; x.id !== p.id); saveCart(); return openCart(); }
+  if (t.id === &quot;openCart&quot;) return openCart();
+  if ((t.id === &quot;scrim&quot; &amp;&amp; e.target.id === &quot;scrim&quot;) || t.hasAttribute(&quot;data-close&quot;)) return closeCart();
+  if (t.id === &quot;place&quot;) return place();
+});
+document.addEventListener(&quot;keydown&quot;, e =&gt; {
+  if (!viewing) return;
+  if (e.key === &quot;Escape&quot;) closeViewer();
+  else if (e.key === &quot;ArrowRight&quot;) slideTo(curSlide() + 1);
+  else if (e.key === &quot;ArrowLeft&quot;) slideTo(curSlide() - 1);
+});
+document.addEventListener(&quot;change&quot;, e =&gt; { if (e.target.name === &quot;pm&quot;) { grab(); method = e.target.value; openCart(); } });
+document.addEventListener(&quot;input&quot;, e =&gt; {
+  if (e.target.closest(&quot;#panel&quot;) &amp;&amp; $(&quot;#out&quot;)) $(&quot;#out&quot;).innerHTML = &quot;&quot;;
+  if (e.target.id === &quot;ct&quot;) { const v = core.normalizeTrx(e.target.value); if (e.target.value !== v) e.target.value = v; trxHelp(false); }
+});
+document.addEventListener(&quot;focusout&quot;, e =&gt; { if (e.target.id === &quot;ct&quot; &amp;&amp; e.target.value) trxHelp(true); });
+window.__arisePing = load; // lets a preview page ask this shop to refresh its products
+saveCart(); load();
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;" title="Shop"></iframe>
+  <iframe id="f-admin" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;&lt;style&gt;body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;title&gt;Oris Admin&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&amp;family=Inter:wght@400;600;800&amp;display=swap&quot;&gt;
+&lt;style&gt;
+/* Layout: phone-first single column, sticky header, cards for orders and products, bottom tab bar.
+   Same walnut, cashew and black garlic palette as the shop. */
+:root{--bg:#f5ecdd;--surface:#fffaf2;--ink:#2b1c12;--mute:#7b6550;--line:#e6d6bd;--accent:#6e3f1e;--accent-ink:#fff7ea;--soft:#efe0c8;
+--ok:#2f7d4f;--ok-bg:#e1f1e3;--bad:#b3362f;--bad-bg:#f9e4df;--warn:#8a5b00;--warn-bg:#fbebc4;--info:#2b5a8a;--info-bg:#e0ebf6;
+--display:&quot;Bricolage Grotesque&quot;,&quot;Inter&quot;,system-ui,sans-serif;--font:&quot;Inter&quot;,system-ui,-apple-system,&quot;Segoe UI&quot;,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=&quot;light&quot;]){--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;
+--ok:#6fcf97;--ok-bg:#16301f;--bad:#ff9a8f;--bad-bg:#3d1b18;--warn:#f2c35a;--warn-bg:#3d3112;--info:#8fb4de;--info-bg:#1b2b3d;color-scheme:dark}}
+:root[data-theme=&quot;dark&quot;]{--bg:#17100d;--surface:#231813;--ink:#f4e8d4;--mute:#b49f86;--line:#3a2b22;--accent:#e2b565;--accent-ink:#2a1a0e;--soft:#31231b;
+--ok:#6fcf97;--ok-bg:#16301f;--bad:#ff9a8f;--bad-bg:#3d1b18;--warn:#f2c35a;--warn-bg:#3d3112;--info:#8fb4de;--info-bg:#1b2b3d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+.app{max-width:720px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body::before{content:&quot;&quot;;position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding-block:14px 10px}
+header h1{font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:-.4px}header h1 span{color:var(--accent)}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:600;color:var(--ink);background:var(--soft);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);color:var(--accent-ink)}
+.del{background:var(--bad-bg);color:var(--bad)}
+.pri:disabled,button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink);min-height:44px}
+label{font-size:12px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=&quot;true&quot;]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.top b{font-size:15px}.sub{font-size:12px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft);color:var(--accent);white-space:nowrap}
+.pill.Pending{background:var(--warn-bg);color:var(--warn)}.pill.Confirmed{background:var(--info-bg);color:var(--info)}.pill.Shipped{background:var(--info-bg);color:var(--info)}
+.pill.Delivered{background:var(--ok-bg);color:var(--ok)}.pill.Cancelled{background:var(--bad-bg);color:var(--bad)}
+.lines{font-size:14px;display:flex;flex-direction:column;gap:2px}
+.pay{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pay code{font:600 15px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.5px;word-break:break-all}
+.copyrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.copy{min-height:34px;padding:5px 10px;font-size:13px;background:var(--surface)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button,.actions .btn{flex:1 1 130px}
+a.tel{color:var(--accent);font-weight:600;text-decoration:none}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.prow{display:flex;gap:12px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none;background:var(--soft);display:grid;place-items:center;font-size:30px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .art{width:100%;height:100%;display:grid;place-items:center}.thumb svg{width:70%;height:70%}
+.photos{display:flex;gap:8px;overflow-x:auto;padding-block:2px}
+.ph{position:relative;flex:none;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .rm{position:absolute;top:3px;right:3px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:13px}
+.ph .rm.armed{width:auto;padding:0 9px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px}
+.ph .cv{position:absolute;left:3px;bottom:3px;min-height:0;padding:2px 8px;font-size:11px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-weight:600}
+.ph .cv.on{background:var(--accent);color:var(--accent-ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat small{color:var(--mute);display:block}.stat b{font-family:var(--display);font-size:27px;font-variant-numeric:tabular-nums}
+.stat.attn{border-color:var(--warn)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);z-index:25;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav button{background:none;border-radius:0;flex-direction:column;gap:0;min-height:58px;color:var(--mute);font-size:13px}
+nav button[aria-current=&quot;page&quot;]{color:var(--accent)}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
+.login{max-width:360px;margin:56px auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px}.msg.err{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.hint{font-size:13px;color:var(--mute)}
+h2{font-family:var(--display);font-size:18px;margin-block:6px 2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(92vw,520px);z-index:50;padding:12px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.toast.ok{background:var(--ok-bg);color:var(--ok)}.toast.err{background:var(--bad-bg);color:var(--bad)}
+[hidden]{display:none!important}
+&lt;/style&gt;
+
+&lt;div class=&quot;app&quot; id=&quot;app&quot;&gt;&lt;/div&gt;
+
+&lt;script&gt;window.ARISE_DEMO=true;window.ARISE_ROLE=&quot;admin&quot;;window.ARISE_DB_KEY=&quot;arise-combined-demo-2&quot;;window.ARISE_SAMPLES=true;&lt;/script&gt;
+&lt;script&gt;// Shared shop logic. Runs in Node (both servers) and in the browser (preview pages).
+// All rules live here: payment checks, cash on delivery, stock, order status.
+(function (root, factory) {
+  if (typeof module === &quot;object&quot; &amp;&amp; module.exports) module.exports = factory();
+  else root.AriseCore = factory();
+})(typeof self !== &quot;undefined&quot; ? self : this, function () {
+  &quot;use strict&quot;;
+
+  const PAYMENT_NUMBER = &quot;01761036592&quot;;
+  const METHODS = {
+    bkash: { label: &quot;bKash&quot;, online: true },
+    nagad: { label: &quot;Nagad&quot;, online: true },
+    cod: { label: &quot;Cash on delivery&quot;, online: false }
+  };
+  const STATUSES = [&quot;Pending&quot;, &quot;Confirmed&quot;, &quot;Shipped&quot;, &quot;Delivered&quot;, &quot;Cancelled&quot;];
+  const PHONE_RE = /^01[3-9]\d{8}$/;
+
+  // Transaction ID shapes. Compare with a real receipt and change here if yours differ.
+  const TRX = {
+    bkash: { re: /^[A-Z0-9]{10}$/, hint: &quot;A bKash transaction ID has 10 letters and numbers, like 8N7A6D5C4B.&quot; },
+    nagad: { re: /^[A-Z0-9]{8,10}$/, hint: &quot;A Nagad transaction ID has 8 to 10 letters and numbers, like 72GQ8E4M.&quot; }
+  };
+
+  const MAX_IMAGES = 8;
+  const imagesOf = p =&gt; Array.isArray(p.images) ? p.images : (p.media ? [p.media] : []);
+
+  // Simple drawn pictures used until a product has real photos.
+  const ART = {
+    cashew: &#x27;&lt;path d=&quot;M28 52C28 30 48 20 68 24c20 4 32 20 28 42-2 12-10 22-18 24-6 2-8-4-4-10 6-8 6-18 0-24-8-8-22-6-28 2-4 6-2 16-8 20-6 4-12-8-10-26z&quot; fill=&quot;#e9c88f&quot;/&gt;&lt;path d=&quot;M40 40c8-8 22-10 32-6&quot; stroke=&quot;#fff3d6&quot; stroke-width=&quot;3.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.75&quot;/&gt;&lt;path d=&quot;M30 60c2 8 6 12 10 14&quot; stroke=&quot;#c9a063&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&#x27;,
+    almond: &#x27;&lt;path d=&quot;M60 12c18 18 34 42 28 66-4 18-18 28-28 28S36 96 32 78C26 54 42 30 60 12z&quot; fill=&quot;#c68a55&quot;/&gt;&lt;path d=&quot;M60 22c4 26 2 56 0 78&quot; stroke=&quot;#9b6338&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M46 58c0-10 4-18 9-26&quot; stroke=&quot;#ebc196&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.75&quot;/&gt;&#x27;,
+    walnut: &#x27;&lt;path d=&quot;M60 14c26-2 46 20 42 48-3 26-22 44-44 42-26-2-44-20-42-46C18 32 36 16 60 14z&quot; fill=&quot;#b58a5d&quot;/&gt;&lt;path d=&quot;M60 14c-12 20 12 40-2 90&quot; stroke=&quot;#7a5532&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M30 40c8-4 14 4 8 12M82 44c-8-2-10 8-2 14M34 78c8-4 14 4 8 12M84 78c-8-2-10 8-2 14&quot; stroke=&quot;#8d673f&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M30 30c6-8 14-12 22-13&quot; stroke=&quot;#dcb88c&quot; stroke-width=&quot;3.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.7&quot;/&gt;&#x27;,
+    blackgarlic: &#x27;&lt;path d=&quot;M60 22c-2-6 0-12 3-16&quot; stroke=&quot;#2a2030&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M60 18c6 12 10 16 22 22 18 10 22 36 8 52-10 12-24 16-30 16s-20-4-30-16C16 76 20 50 38 40c12-6 16-10 22-22z&quot; fill=&quot;#2a2030&quot;/&gt;&lt;path d=&quot;M60 40c-6 22-6 46 0 66M44 48c-6 18-4 40 6 56M76 48c6 18 4 40-6 56&quot; stroke=&quot;#4b3a56&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M30 62c-2 10 1 20 6 28&quot; stroke=&quot;#7a6486&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; opacity=&quot;.65&quot;/&gt;&lt;path d=&quot;M52 110l-2 6M60 110v7M68 110l2 6&quot; stroke=&quot;#2a2030&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;&#x27;,
+    garlic: &#x27;&lt;path d=&quot;M60 22c-2-6 0-12 3-16&quot; stroke=&quot;#cdbf9f&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M60 18c6 12 10 16 22 22 18 10 22 36 8 52-10 12-24 16-30 16s-20-4-30-16C16 76 20 50 38 40c12-6 16-10 22-22z&quot; fill=&quot;#f6efe0&quot; stroke=&quot;#cdbf9f&quot; stroke-width=&quot;2&quot;/&gt;&lt;path d=&quot;M60 40c-6 22-6 46 0 66M44 48c-6 18-4 40 6 56M76 48c6 18 4 40-6 56&quot; stroke=&quot;#d9ccb0&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M52 110l-2 6M60 110v7M68 110l2 6&quot; stroke=&quot;#b9a983&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;&#x27;
+  };
+  const art = key =&gt; ART[key] ? &#x27;&lt;svg viewBox=&quot;0 0 120 120&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&#x27; + ART[key] + &quot;&lt;/svg&gt;&quot; : &quot;&quot;;
+
+  class CoreError extends Error {}
+  const fail = m =&gt; { throw new CoreError(m); };
+  const clean = (v, max) =&gt; String(v == null ? &quot;&quot; : v).replace(/\s+/g, &quot; &quot;).trim().slice(0, max || 200);
+
+  function randomHex(bytes) {
+    const a = new Uint8Array(bytes);
+    globalThis.crypto.getRandomValues(a);
+    return Array.from(a, b =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+  }
+
+  function normalizeTrx(v) { return String(v == null ? &quot;&quot; : v).replace(/\s+/g, &quot;&quot;).toUpperCase(); }
+
+  // Returns &quot;&quot; when the ID looks right, otherwise a message for the customer.
+  function checkTrx(method, raw) {
+    const t = TRX[method];
+    if (!t) return &quot;&quot;;
+    const label = METHODS[method].label;
+    const v = normalizeTrx(raw);
+    if (!v) return &quot;Enter the transaction ID from your &quot; + label + &quot; confirmation message.&quot;;
+    if (!t.re.test(v)) return t.hint;
+    if (!/[A-Z]/.test(v) || !/[0-9]/.test(v) || new Set(v.split(&quot;&quot;)).size &lt; 5)
+      return &quot;That doesn&#x27;t look like a real transaction ID. Copy it exactly from your &quot; + label + &quot; confirmation message.&quot;;
+    return &quot;&quot;;
+  }
+
+  function paymentInfo() {
+    return {
+      number: PAYMENT_NUMBER,
+      methods: Object.keys(METHODS).map(id =&gt; ({ id, label: METHODS[id].label, online: METHODS[id].online }))
+    };
+  }
+
+  function publicProducts(db) {
+    return db.products.map(p =&gt; ({
+      id: p.id, name: p.name, unit: p.unit || &quot;&quot;, description: p.description, price: p.price,
+      stock: p.stock, images: imagesOf(p), media: imagesOf(p)[0] || &quot;&quot;, art: p.art || &quot;&quot;, emoji: p.emoji || &quot;&quot;, colors: p.colors || &quot;&quot;
+    }));
+  }
+
+  // Customer places an order. Throws CoreError with a readable message when something is wrong.
+  function placeOrder(db, input) {
+    input = input || {};
+    const customerName = clean(input.customerName, 80);
+    const phone = clean(input.phone, 20);
+    const address = clean(input.address, 300);
+    const method = String(input.paymentMethod || &quot;&quot;);
+    if (!customerName || !address) fail(&quot;Please enter your name and delivery address.&quot;);
+    if (!PHONE_RE.test(phone)) fail(&quot;Enter a valid 11-digit phone number, like 01712345678.&quot;);
+    if (!METHODS[method]) fail(&quot;Choose a payment method.&quot;);
+
+    let senderNumber = &quot;&quot;, transactionId = &quot;&quot;;
+    if (METHODS[method].online) {
+      senderNumber = clean(input.senderNumber, 20);
+      if (!PHONE_RE.test(senderNumber)) fail(&quot;Enter the &quot; + METHODS[method].label + &quot; number you paid from (11 digits).&quot;);
+      transactionId = normalizeTrx(input.transactionId);
+      const err = checkTrx(method, transactionId);
+      if (err) fail(err);
+      if (db.orders.some(o =&gt; o.transactionId === transactionId &amp;&amp; o.status !== &quot;Cancelled&quot;))
+        fail(&quot;This transaction ID has already been used for another order.&quot;);
+    }
+
+    const want = new Map();
+    for (const it of Array.isArray(input.items) ? input.items : []) {
+      const q = Number(it &amp;&amp; it.quantity);
+      if (!Number.isInteger(q) || q &lt; 1 || q &gt; 99) fail(&quot;Check the quantity of each item in your cart.&quot;);
+      const id = String(it.id);
+      want.set(id, (want.get(id) || 0) + q);
+    }
+    if (!want.size) fail(&quot;Your cart is empty.&quot;);
+
+    let total = 0;
+    const lines = [];
+    for (const [id, q] of want) {
+      const p = db.products.find(x =&gt; x.id === id);
+      if (!p) fail(&quot;A product in your cart is no longer available.&quot;);
+      if (p.stock &lt; q) fail(p.stock ? &quot;Only &quot; + p.stock + &quot; of &quot; + p.name + &quot; left.&quot; : p.name + &quot; is out of stock.&quot;);
+      total += p.price * q;
+      lines.push({ id: p.id, name: p.unit ? p.name + &quot; (&quot; + p.unit + &quot;)&quot; : p.name, price: p.price, quantity: q });
+    }
+    lines.forEach(l =&gt; { db.products.find(x =&gt; x.id === l.id).stock -= l.quantity; });
+
+    const order = {
+      id: &quot;ORD-&quot; + randomHex(4).toUpperCase(),
+      createdAt: new Date().toISOString(),
+      customerName, phone, address,
+      items: lines, total,
+      paymentMethod: method, senderNumber, transactionId,
+      status: &quot;Pending&quot;
+    };
+    db.orders.push(order);
+    return order;
+  }
+
+  // Admin changes an order&#x27;s status. Cancelling puts the items back in stock.
+  function setStatus(db, id, status) {
+    const o = db.orders.find(x =&gt; x.id === id);
+    if (!o) fail(&quot;Order not found.&quot;);
+    if (!STATUSES.includes(status)) fail(&quot;Unknown status.&quot;);
+    if (o.status === status) return o;
+    if (o.status === &quot;Cancelled&quot;) fail(&quot;A cancelled order can&#x27;t be reopened.&quot;);
+    if (o.status === &quot;Delivered&quot;) fail(&quot;A delivered order can&#x27;t be changed.&quot;);
+    if (status === &quot;Cancelled&quot;) {
+      o.items.forEach(i =&gt; { const p = db.products.find(x =&gt; x.id === i.id); if (p) p.stock += i.quantity; });
+    }
+    o.status = status;
+    o.updatedAt = new Date().toISOString();
+    return o;
+  }
+
+  const IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+  // Create (id null) or update a product.
+  // Photos: addImages (data URLs from the gallery), removeImages (urls), coverImage (url to show first).
+  function saveProduct(db, id, input, opts) {
+    input = input || {};
+    const o = Object.assign({ saveImage: x =&gt; x, removeImage: () =&gt; {} }, opts);
+    const p = id ? db.products.find(x =&gt; x.id === id) : null;
+    if (id &amp;&amp; !p) fail(&quot;Product not found.&quot;);
+
+    const name = input.name !== undefined || !p ? clean(input.name, 80) : p.name;
+    if (!name) fail(&quot;Enter a product name.&quot;);
+    const rawPrice = input.price;
+    const price = rawPrice === undefined || rawPrice === &quot;&quot; || rawPrice === null ? (p ? p.price : NaN) : Number(rawPrice);
+    if (!Number.isFinite(price) || price &lt; 0 || price &gt; 10000000) fail(&quot;Enter a valid price.&quot;);
+    const rawStock = input.stock;
+    const stock = rawStock === undefined || rawStock === &quot;&quot; || rawStock === null ? (p ? p.stock : 0) : Number(rawStock);
+    if (!Number.isInteger(stock) || stock &lt; 0 || stock &gt; 1000000) fail(&quot;Stock must be a whole number, 0 or more.&quot;);
+    const description = input.description !== undefined ? clean(input.description, 400) : (p ? p.description : &quot;&quot;);
+    const unit = input.unit !== undefined ? clean(input.unit, 24) : (p ? p.unit || &quot;&quot; : &quot;&quot;);
+
+    const current = p ? imagesOf(p) : [];
+    const removeList = (Array.isArray(input.removeImages) ? input.removeImages : []).filter(u =&gt; current.includes(u));
+    const addList = Array.isArray(input.addImages) ? input.addImages.slice() : [];
+    if (input.image) addList.push(input.image);
+    for (const img of addList)
+      if (typeof img !== &quot;string&quot; || !IMG_RE.test(img) || img.length &gt; 7000000) fail(&quot;Choose JPG, PNG, WebP or GIF photos under 5 MB each.&quot;);
+    if (current.length - removeList.length + addList.length &gt; MAX_IMAGES) fail(&quot;A product can have up to &quot; + MAX_IMAGES + &quot; photos.&quot;);
+    const cover = typeof input.coverImage === &quot;string&quot; ? input.coverImage : &quot;&quot;;
+
+    const target = p || { id: &quot;p&quot; + randomHex(6), emoji: &quot;🛍️&quot;, colors: &quot;#d9c3a0,#b99a6e&quot;, art: &quot;&quot;, createdAt: new Date().toISOString() };
+    if (!p) db.products.push(target);
+    target.name = name; target.price = price; target.stock = stock; target.description = description; target.unit = unit;
+
+    let images = current.filter(u =&gt; !removeList.includes(u)).concat(addList.map(img =&gt; o.saveImage(img)));
+    if (cover &amp;&amp; images.includes(cover)) images = [cover].concat(images.filter(u =&gt; u !== cover));
+    removeList.forEach(u =&gt; o.removeImage(u));
+    target.images = images;
+    target.media = images[0] || &quot;&quot;;
+    return target;
+  }
+
+  function deleteProduct(db, id, opts) {
+    const o = Object.assign({ removeImage: () =&gt; {} }, opts);
+    const p = db.products.find(x =&gt; x.id === id);
+    if (!p) fail(&quot;Product not found.&quot;);
+    db.products = db.products.filter(x =&gt; x.id !== id);
+    imagesOf(p).forEach(u =&gt; o.removeImage(u));
+  }
+
+  function summary(db) {
+    const done = db.orders.filter(o =&gt; o.status === &quot;Delivered&quot;);
+    return {
+      totalOrders: db.orders.length,
+      pending: db.orders.filter(o =&gt; o.status === &quot;Pending&quot;).length,
+      delivered: done.length,
+      sales: done.reduce((s, o) =&gt; s + o.total, 0),
+      products: db.products.length,
+      lowStock: db.products.filter(p =&gt; p.stock &lt;= 3).length
+    };
+  }
+
+  // Sample catalogue. Prices and stock are placeholders: change them in the admin app.
+  function seed(opts) {
+    opts = opts || {};
+    const stamp = &quot;2026-01-01T00:00:00.000Z&quot;;
+    const products = [
+      [&quot;Cashew Nuts&quot;, &quot;500 g&quot;, &quot;Whole, crunchy and lightly sweet. Good for snacking, curries and desserts.&quot;, 850, 25, &quot;cashew&quot;, &quot;#f6e6c6,#e4c186&quot;],
+      [&quot;Almonds (Kath Badam)&quot;, &quot;500 g&quot;, &quot;Crisp, naturally sweet almonds. Eat them plain or soak overnight.&quot;, 780, 30, &quot;almond&quot;, &quot;#efd9bf,#d2a97c&quot;],
+      [&quot;Walnuts (Akhrot)&quot;, &quot;500 g&quot;, &quot;Rich, buttery walnuts. Great for breakfast bowls and baking.&quot;, 900, 18, &quot;walnut&quot;, &quot;#e3cdae,#b99569&quot;],
+      [&quot;Black Garlic&quot;, &quot;100 g&quot;, &quot;Slow-aged whole bulbs: soft, sweet and savoury, with no sharp bite.&quot;, 450, 12, &quot;blackgarlic&quot;, &quot;#e0d3e4,#b9a4c2&quot;],
+      [&quot;Garlic (Roshun)&quot;, &quot;500 g&quot;, &quot;Fresh, pungent garlic for everyday cooking.&quot;, 160, 40, &quot;garlic&quot;, &quot;#f3ecdc,#dccfb2&quot;]
+    ].map((p, i) =&gt; ({
+      id: &quot;p&quot; + (1000 + i), name: p[0], unit: p[1], description: p[2], price: p[3], stock: p[4],
+      art: p[5], colors: p[6], emoji: &quot;🛍️&quot;, images: [], media: &quot;&quot;, createdAt: stamp
+    }));
+    const db = { products, orders: [] };
+    if (opts.sampleOrders) {
+      const mk = (minsAgo, cust, phone, addr, items, method, sender, trx, status) =&gt; {
+        const lines = items.map(([id, q]) =&gt; {
+          const p = products.find(x =&gt; x.id === id); p.stock -= q;
+          return { id: p.id, name: p.name + &quot; (&quot; + p.unit + &quot;)&quot;, price: p.price, quantity: q };
+        });
+        db.orders.push({
+          id: &quot;ORD-&quot; + randomHex(4).toUpperCase(),
+          createdAt: new Date(Date.now() - minsAgo * 60000).toISOString(),
+          customerName: cust, phone, address: addr, items: lines,
+          total: lines.reduce((s, l) =&gt; s + l.price * l.quantity, 0),
+          paymentMethod: method, senderNumber: sender, transactionId: trx, status
+        });
+      };
+      mk(20, &quot;Rahim Uddin&quot;, &quot;01712345678&quot;, &quot;House 12, Road 4, Mirpur, Dhaka&quot;, [[&quot;p1000&quot;, 1]], &quot;bkash&quot;, &quot;01712345678&quot;, &quot;8N7A6D5C4B&quot;, &quot;Pending&quot;);
+      mk(130, &quot;Nusrat Jahan&quot;, &quot;01819876543&quot;, &quot;Zindabazar, Sylhet&quot;, [[&quot;p1001&quot;, 2]], &quot;cod&quot;, &quot;&quot;, &quot;&quot;, &quot;Pending&quot;);
+      mk(1500, &quot;Karim Hossain&quot;, &quot;01911223344&quot;, &quot;Agrabad, Chattogram&quot;, [[&quot;p1003&quot;, 1]], &quot;nagad&quot;, &quot;01911223344&quot;, &quot;72GQ8E4M&quot;, &quot;Confirmed&quot;);
+    }
+    return db;
+  }
+
+  return {
+    PAYMENT_NUMBER, METHODS, STATUSES, PHONE_RE, MAX_IMAGES, CoreError, art, imagesOf,
+    checkTrx, normalizeTrx, paymentInfo, publicProducts,
+    placeOrder, setStatus, saveProduct, deleteProduct, summary, seed
+  };
+});
+&lt;/script&gt;
+&lt;script&gt;// Browser side API for both pages. Real sites talk to the server; the preview talks to browser storage.
+(function () {
+  &quot;use strict&quot;;
+  const core = window.AriseCore;
+
+  async function http(method, url, body) {
+    const r = await fetch(url, {
+      method, credentials: &quot;same-origin&quot;,
+      headers: body ? { &quot;Content-Type&quot;: &quot;application/json&quot; } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const err = new Error(d.error || &quot;Something went wrong. Please try again.&quot;);
+      err.status = r.status;
+      throw err;
+    }
+    return d;
+  }
+
+  const httpApi = {
+    demo: false,
+    products: () =&gt; http(&quot;GET&quot;, &quot;/api/products&quot;),
+    paymentInfo: () =&gt; http(&quot;GET&quot;, &quot;/api/payment-info&quot;),
+    placeOrder: b =&gt; http(&quot;POST&quot;, &quot;/api/orders&quot;, b),
+    me: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/me&quot;),
+    login: (u, p) =&gt; http(&quot;POST&quot;, &quot;/api/admin/login&quot;, { username: u, password: p }),
+    logout: () =&gt; http(&quot;POST&quot;, &quot;/api/admin/logout&quot;),
+    listProducts: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/products&quot;),
+    saveProduct: (id, b) =&gt; id ? http(&quot;PUT&quot;, &quot;/api/admin/products/&quot; + encodeURIComponent(id), b) : http(&quot;POST&quot;, &quot;/api/admin/products&quot;, b),
+    deleteProduct: id =&gt; http(&quot;DELETE&quot;, &quot;/api/admin/products/&quot; + encodeURIComponent(id)),
+    orders: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/orders&quot;),
+    setStatus: (id, status) =&gt; http(&quot;PUT&quot;, &quot;/api/admin/orders/&quot; + encodeURIComponent(id), { status }),
+    summary: () =&gt; http(&quot;GET&quot;, &quot;/api/admin/summary&quot;)
+  };
+
+  // Preview mode: same rules (core.js), data kept in this browser only.
+  // When the shop and the admin run side by side in one preview page, they share one data object
+  // (window.parent.__arise), so an order placed in the shop shows up in the admin at once.
+  function demoApi(role) {
+    const KEY = window.ARISE_DB_KEY || (role === &quot;admin&quot; ? &quot;arise-admin-demo-2&quot; : &quot;arise-store-demo-2&quot;);
+    const holder = (function () {
+      try { if (window.parent !== window &amp;&amp; window.parent.__arise) return window.parent.__arise; } catch (e) {}
+      return {};
+    })();
+    let persist = true;
+    try { localStorage.setItem(&quot;arise-probe&quot;, &quot;1&quot;); localStorage.removeItem(&quot;arise-probe&quot;); } catch (e) { persist = false; }
+    const withSamples = window.ARISE_SAMPLES !== undefined ? !!window.ARISE_SAMPLES : role === &quot;admin&quot;;
+    const fresh = () =&gt; core.seed({ sampleOrders: withSamples });
+    const load = () =&gt; {
+      if (holder.mem) return holder.mem;
+      try { const s = localStorage.getItem(KEY); if (s) return (holder.mem = JSON.parse(s)); } catch (e) {}
+      return (holder.mem = fresh());
+    };
+    const save = () =&gt; {
+      if (!persist) return;
+      try { localStorage.setItem(KEY, JSON.stringify(holder.mem)); }
+      catch (e) { throw new Error(&quot;Browser storage is full. Use a smaller photo or reset the demo data.&quot;); }
+    };
+    // Run a change; on any error put the data back exactly as it was.
+    const commit = fn =&gt; {
+      const db = load(), snap = JSON.stringify(db);
+      try { const r = fn(db); save(); return r; }
+      catch (e) { holder.mem = JSON.parse(snap); throw e; }
+    };
+    const need = () =&gt; { if (!holder.admin) { const e = new Error(&quot;Please log in.&quot;); e.status = 401; throw e; } };
+    return {
+      demo: true,
+      persistent: () =&gt; persist,
+      products: async () =&gt; core.publicProducts(load()),
+      paymentInfo: async () =&gt; core.paymentInfo(),
+      placeOrder: async b =&gt; commit(db =&gt; {
+        const o = core.placeOrder(db, b);
+        return { success: true, orderId: o.id, total: o.total, paymentMethod: o.paymentMethod };
+      }),
+      me: async () =&gt; ({ admin: !!holder.admin }),
+      login: async (u, p) =&gt; {
+        // Only a salted hash of the login is kept here, never the password itself.
+        const hex = b =&gt; Array.from(new Uint8Array(b)).map(x =&gt; x.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+        const salt = new Uint8Array(&quot;185c7030bc0128050b79a698f18606d0&quot;.match(/../g).map(x =&gt; parseInt(x, 16)));
+        let ok = false;
+        try {
+          const key = await crypto.subtle.importKey(&quot;raw&quot;, new TextEncoder().encode(String(u).trim() + &quot;\u0000&quot; + p), &quot;PBKDF2&quot;, false, [&quot;deriveBits&quot;]);
+          ok = hex(await crypto.subtle.deriveBits({ name: &quot;PBKDF2&quot;, salt, iterations: 150000, hash: &quot;SHA-256&quot; }, key, 256)) === &quot;3211b032183f3e77d89b9b721e3dd6f27001f733b0fb1f9137f78f89ffba212f&quot;;
+        } catch (x) {}
+        if (ok) { holder.admin = true; return { success: true }; }
+        const e = new Error(&quot;Wrong username or password.&quot;); e.status = 401; throw e;
+      },
+      logout: async () =&gt; { holder.admin = false; return { success: true }; },
+      listProducts: async () =&gt; { need(); return load().products; },
+      saveProduct: async (id, b) =&gt; { need(); return { success: true, product: commit(db =&gt; core.saveProduct(db, id || null, b)) }; },
+      deleteProduct: async id =&gt; { need(); commit(db =&gt; core.deleteProduct(db, id)); return { success: true }; },
+      orders: async () =&gt; { need(); return load().orders; },
+      setStatus: async (id, status) =&gt; { need(); commit(db =&gt; core.setStatus(db, id, status)); return { success: true }; },
+      summary: async () =&gt; { need(); return core.summary(load()); },
+      reset: async () =&gt; { holder.mem = fresh(); save(); }
+    };
+  }
+
+  window.AriseAPI = window.ARISE_DEMO ? demoApi(window.ARISE_ROLE || &quot;store&quot;) : httpApi;
+})();
+&lt;/script&gt;
+&lt;script&gt;
+(function(){
+const core = window.AriseCore, api = window.AriseAPI, DEMO = !!window.ARISE_DEMO, MAXI = core.MAX_IMAGES;
+const $ = s =&gt; document.querySelector(s), app = $(&quot;#app&quot;);
+const tk = n =&gt; &quot;৳&quot; + Number(n).toLocaleString(&quot;en-US&quot;);
+const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, c =&gt; ({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&#x27;&quot;&#x27;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#39;&quot;}[c]));
+const mem = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
+let tab = mem.get(&quot;arise-admin-tab&quot;) || &quot;orders&quot;, filter = &quot;Pending&quot;, orders = [], products = [], sum = null, adding = false, pendingImages = [], notice = &quot;&quot;, draft = {};
+
+/* ---- photos from the phone gallery, shrunk before saving ---- */
+function fileToDataUrl(file, max){
+  max = max || 800;
+  return new Promise((resolve, reject) =&gt; {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error(&quot;Please choose image files only.&quot;));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () =&gt; {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement(&quot;canvas&quot;);
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext(&quot;2d&quot;); g.fillStyle = &quot;#fff&quot;; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL(&quot;image/jpeg&quot;, .8));
+    };
+    img.onerror = () =&gt; { URL.revokeObjectURL(url); reject(new Error(&quot;Could not read &quot; + (file.name || &quot;that image&quot;) + &quot;. Try a JPG or PNG.&quot;)); };
+    img.src = url;
+  });
+}
+async function filesToDataUrls(fileList, room){
+  const files = Array.from(fileList || []), out = [];
+  if (files.length &gt; room) toast(&quot;Only &quot; + room + &quot; more photo&quot; + (room === 1 ? &quot;&quot; : &quot;s&quot;) + &quot; fit. The rest were skipped.&quot;, &quot;err&quot;);
+  for (const f of files.slice(0, Math.max(0, room))) {
+    try { out.push(await fileToDataUrl(f)); } catch(e) { toast(e.message, &quot;err&quot;); }
+  }
+  return out;
+}
+const grad = p =&gt; { const c = (p.colors || &quot;#d9c3a0,#b99a6e&quot;).split(&quot;,&quot;); return &quot;linear-gradient(135deg,&quot; + c[0] + &quot;,&quot; + (c[1] || c[0]) + &quot;)&quot;; };
+const thumb = p =&gt; { const u = (p.images || [])[0]; return &#x27;&lt;div class=&quot;thumb&quot;&gt;&#x27; + (u ? &#x27;&lt;img src=&quot;&#x27; + esc(u) + &#x27;&quot; alt=&quot;&#x27; + esc(p.name) + &#x27;&quot;&gt;&#x27;
+  : &#x27;&lt;div class=&quot;art&quot; style=&quot;background:&#x27; + grad(p) + &#x27;;width:100%;height:100%&quot;&gt;&#x27; + (core.art(p.art) || esc(p.emoji || &quot;🛍️&quot;)) + &#x27;&lt;/div&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27;; };
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m &lt; 1) return &quot;just now&quot;; if (m &lt; 60) return m + &quot; min ago&quot;; if (m &lt; 1440) return Math.round(m / 60) + &quot; h ago&quot;;
+  return new Date(iso).toLocaleDateString(&quot;en-US&quot;, { day: &quot;numeric&quot;, month: &quot;short&quot; });
+}
+
+/* ---- login ---- */
+function loginView(msg, user){
+  app.innerHTML = &#x27;&lt;div class=&quot;login&quot;&gt;&lt;h1 style=&quot;font-family:var(--display);font-size:24px;font-weight:800&quot;&gt;Oris&lt;span style=&quot;color:var(--accent)&quot;&gt;.com&lt;/span&gt; Admin&lt;/h1&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;label for=&quot;lu&quot;&gt;Username&lt;/label&gt;&lt;input id=&quot;lu&quot; autocomplete=&quot;username&quot; autocapitalize=&quot;none&quot; value=&quot;&#x27; + esc(user !== undefined ? user : &quot;&quot;) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;label for=&quot;lp&quot;&gt;Password&lt;/label&gt;&lt;input id=&quot;lp&quot; type=&quot;password&quot; autocomplete=&quot;current-password&quot;&gt;&lt;/div&gt;&#x27; +
+    (msg ? &#x27;&lt;div class=&quot;msg err&quot;&gt;&#x27; + esc(msg) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; id=&quot;login&quot;&gt;Log in&lt;/button&gt;&lt;/div&gt;&#x27;;
+}
+async function doLogin(){
+  const b = $(&quot;#login&quot;); b.disabled = true;
+  const user = $(&quot;#lu&quot;).value.trim();
+  try { await api.login(user, $(&quot;#lp&quot;).value); await refresh(); }
+  catch(e) { loginView(e.message, user); }
+}
+
+/* ---- data ---- */
+async function refresh(){
+  try { [orders, products, sum] = await Promise.all([api.orders(), api.listProducts(), api.summary()]); }
+  catch(e) { if (e.status === 401) return loginView(); notice = e.message; }
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+let toastTimer = null;
+function toast(msg, kind){
+  let t = $(&quot;#toast&quot;);
+  if (!t) { t = document.createElement(&quot;div&quot;); t.id = &quot;toast&quot;; t.setAttribute(&quot;role&quot;, &quot;status&quot;); document.body.appendChild(t); }
+  t.className = &quot;toast &quot; + (kind || &quot;ok&quot;); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() =&gt; { t.hidden = true; }, 4000);
+}
+async function act(fn, okMsg, toTop){
+  let failed = false;
+  try { notice = &quot;&quot;; await fn(); } catch(e) { if (e.status === 401) return loginView(&quot;Please log in again.&quot;); failed = true; toast(e.message, &quot;err&quot;); }
+  await refresh();
+  if (!failed &amp;&amp; okMsg) toast(okMsg, &quot;ok&quot;);
+  if (!failed &amp;&amp; toTop) window.scrollTo(0, 0);
+}
+
+/* ---- views ---- */
+function orderCard(o){
+  const m = core.METHODS[o.paymentMethod] || { label: o.paymentMethod, online: false };
+  let pay;
+  if (m.online) pay = &#x27;&lt;div class=&quot;pay&quot;&gt;&lt;div class=&quot;copyrow&quot;&gt;&lt;span&gt;&#x27; + m.label + &#x27; transaction ID&lt;/span&gt;&lt;button class=&quot;copy&quot; type=&quot;button&quot; data-copy=&quot;&#x27; + esc(o.transactionId) + &#x27;&quot;&gt;Copy&lt;/button&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;code&gt;&#x27; + esc(o.transactionId) + &#x27;&lt;/code&gt;&lt;div class=&quot;sub&quot;&gt;Paid from &#x27; + esc(o.senderNumber) + &#x27; · amount due &#x27; + tk(o.total) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+    (o.status === &quot;Pending&quot; ? &#x27;&lt;div class=&quot;warn&quot;&gt;Before confirming, find this ID and the amount in your &#x27; + m.label + &#x27; app.&lt;/div&gt;&#x27; : &#x27;&#x27;);
+  else pay = &#x27;&lt;div class=&quot;pay&quot;&gt;&lt;span&gt;Cash on delivery. Collect &lt;b&gt;&#x27; + tk(o.total) + &#x27;&lt;/b&gt; when it arrives.&lt;/span&gt;&lt;/div&gt;&#x27; +
+    (o.status === &quot;Pending&quot; ? &#x27;&lt;div class=&quot;warn&quot;&gt;Call the customer to check the order before you confirm it.&lt;/div&gt;&#x27; : &#x27;&#x27;);
+  const b = [];
+  if (o.status === &quot;Pending&quot;) b.push(&#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; data-st=&quot;Confirmed&quot; data-id=&quot;&#x27; + esc(o.id) + &#x27;&quot;&gt;&#x27; + (m.online ? &quot;Payment matches, confirm&quot; : &quot;Confirm order&quot;) + &#x27;&lt;/button&gt;&#x27;);
+  if (o.status === &quot;Confirmed&quot;) b.push(&#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; data-st=&quot;Shipped&quot; data-id=&quot;&#x27; + esc(o.id) + &#x27;&quot;&gt;Mark shipped&lt;/button&gt;&#x27;);
+  if (o.status === &quot;Shipped&quot;) b.push(&#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; data-st=&quot;Delivered&quot; data-id=&quot;&#x27; + esc(o.id) + &#x27;&quot;&gt;Mark delivered&lt;/button&gt;&#x27;);
+  if ([&quot;Pending&quot;, &quot;Confirmed&quot;, &quot;Shipped&quot;].includes(o.status)) b.push(&#x27;&lt;button class=&quot;del&quot; type=&quot;button&quot; data-st=&quot;Cancelled&quot; data-id=&quot;&#x27; + esc(o.id) + &#x27;&quot; data-twice=&quot;Tap again to cancel&quot;&gt;&#x27; + (o.status === &quot;Pending&quot; &amp;&amp; m.online ? &quot;Reject order&quot; : &quot;Cancel order&quot;) + &#x27;&lt;/button&gt;&#x27;);
+  return &#x27;&lt;article class=&quot;card&quot;&gt;&lt;div class=&quot;top&quot;&gt;&lt;div&gt;&lt;b&gt;&#x27; + esc(o.id) + &#x27;&lt;/b&gt;&lt;div class=&quot;sub&quot;&gt;&#x27; + ago(o.createdAt) + &#x27;&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;pill &#x27; + o.status + &#x27;&quot;&gt;&#x27; + o.status + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;b&gt;&#x27; + esc(o.customerName) + &#x27;&lt;/b&gt; · &lt;a class=&quot;tel&quot; href=&quot;tel:&#x27; + esc(o.phone) + &#x27;&quot;&gt;&#x27; + esc(o.phone) + &#x27;&lt;/a&gt;&lt;div class=&quot;sub&quot;&gt;&#x27; + esc(o.address) + &#x27;&lt;/div&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;lines&quot;&gt;&#x27; + o.items.map(i =&gt; &#x27;&lt;span&gt;&#x27; + esc(i.name) + &#x27; × &#x27; + i.quantity + &#x27;&lt;/span&gt;&#x27;).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;top&quot;&gt;&lt;b&gt;&#x27; + tk(o.total) + &#x27;&lt;/b&gt;&lt;span class=&quot;sub&quot;&gt;&#x27; + m.label + &#x27;&lt;/span&gt;&lt;/div&gt;&#x27; + pay +
+    (b.length ? &#x27;&lt;div class=&quot;actions&quot;&gt;&#x27; + b.join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/article&gt;&#x27;;
+}
+function ordersView(){
+  const filters = [[&quot;Pending&quot;, &quot;Needs action&quot;], [&quot;Confirmed&quot;, &quot;Confirmed&quot;], [&quot;Shipped&quot;, &quot;Shipped&quot;], [&quot;Delivered&quot;, &quot;Delivered&quot;], [&quot;Cancelled&quot;, &quot;Cancelled&quot;], [&quot;All&quot;, &quot;All&quot;]];
+  const list = orders.slice().sort((a, b) =&gt; b.createdAt.localeCompare(a.createdAt)).filter(o =&gt; filter === &quot;All&quot; || o.status === filter);
+  return &#x27;&lt;div class=&quot;chips&quot;&gt;&#x27; + filters.map(([k, l]) =&gt; &#x27;&lt;button class=&quot;chip&quot; type=&quot;button&quot; data-filter=&quot;&#x27; + k + &#x27;&quot; aria-pressed=&quot;&#x27; + (filter === k) + &#x27;&quot;&gt;&#x27; + l +
+    &#x27; (&#x27; + (k === &quot;All&quot; ? orders.length : orders.filter(o =&gt; o.status === k).length) + &#x27;)&lt;/button&gt;&#x27;).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;stack&quot;&gt;&#x27; + (list.length ? list.map(orderCard).join(&quot;&quot;) : &#x27;&lt;div class=&quot;empty&quot;&gt;No orders here yet.&lt;/div&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function photosHtml(p){
+  const imgs = p.images || [];
+  if (!imgs.length) return &#x27;&lt;p class=&quot;hint&quot;&gt;No photos yet. Customers see a drawn picture until you add some.&lt;/p&gt;&#x27;;
+  return &#x27;&lt;div class=&quot;photos&quot;&gt;&#x27; + imgs.map((u, i) =&gt; &#x27;&lt;div class=&quot;ph&quot;&gt;&lt;img src=&quot;&#x27; + esc(u) + &#x27;&quot; alt=&quot;Photo &#x27; + (i + 1) + &#x27; of &#x27; + esc(p.name) + &#x27;&quot;&gt;&#x27; +
+    &#x27;&lt;button class=&quot;rm&quot; type=&quot;button&quot; data-rmimg=&quot;&#x27; + esc(p.id) + &#x27;&quot; data-idx=&quot;&#x27; + i + &#x27;&quot; data-twice=&quot;Remove?&quot; aria-label=&quot;Remove photo &#x27; + (i + 1) + &#x27;&quot;&gt;✕&lt;/button&gt;&#x27; +
+    (i === 0 ? &#x27;&lt;span class=&quot;cv on&quot;&gt;Cover&lt;/span&gt;&#x27; : &#x27;&lt;button class=&quot;cv&quot; type=&quot;button&quot; data-cover=&quot;&#x27; + esc(p.id) + &#x27;&quot; data-idx=&quot;&#x27; + i + &#x27;&quot;&gt;Make cover&lt;/button&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27;).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27;;
+}
+function productsView(){
+  const form = adding ? &#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2&gt;New product&lt;/h2&gt;&lt;div&gt;&lt;label for=&quot;an&quot;&gt;Name&lt;/label&gt;&lt;input id=&quot;an&quot; value=&quot;&#x27; + esc(draft.an || &quot;&quot;) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;grid3&quot;&gt;&lt;div&gt;&lt;label for=&quot;au&quot;&gt;Pack size&lt;/label&gt;&lt;input id=&quot;au&quot; placeholder=&quot;e.g. 500 g&quot; value=&quot;&#x27; + esc(draft.au || &quot;&quot;) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;label for=&quot;ap&quot;&gt;Price (৳)&lt;/label&gt;&lt;input id=&quot;ap&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; value=&quot;&#x27; + esc(draft.ap || &quot;&quot;) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;label for=&quot;as&quot;&gt;Stock&lt;/label&gt;&lt;input id=&quot;as&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; value=&quot;&#x27; + esc(draft.as !== undefined ? draft.as : &quot;10&quot;) + &#x27;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;label for=&quot;ad&quot;&gt;Description&lt;/label&gt;&lt;textarea id=&quot;ad&quot; rows=&quot;2&quot;&gt;&#x27; + esc(draft.ad || &quot;&quot;) + &#x27;&lt;/textarea&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div&gt;&lt;label&gt;Photos (&#x27; + pendingImages.length + &#x27; of &#x27; + MAXI + &#x27;)&lt;/label&gt;&#x27; +
+    (pendingImages.length ? &#x27;&lt;div class=&quot;photos&quot;&gt;&#x27; + pendingImages.map((u, i) =&gt; &#x27;&lt;div class=&quot;ph&quot;&gt;&lt;img src=&quot;&#x27; + u + &#x27;&quot; alt=&quot;Selected photo &#x27; + (i + 1) + &#x27;&quot;&gt;&lt;button class=&quot;rm&quot; type=&quot;button&quot; data-rmpending=&quot;&#x27; + i + &#x27;&quot; aria-label=&quot;Remove photo &#x27; + (i + 1) + &#x27;&quot;&gt;✕&lt;/button&gt;&#x27; +
+      (i === 0 ? &#x27;&lt;span class=&quot;cv on&quot;&gt;Cover&lt;/span&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; : &#x27;&lt;p class=&quot;hint&quot;&gt;The first photo is the cover. You can add up to &#x27; + MAXI + &#x27;.&lt;/p&gt;&#x27;) + &#x27;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;actions&quot;&gt;&lt;label class=&quot;btn&quot; for=&quot;af&quot; style=&quot;margin:0&quot;&gt;Choose photos from gallery&lt;/label&gt;&lt;input class=&quot;vh&quot; id=&quot;af&quot; type=&quot;file&quot; accept=&quot;image/*&quot; multiple&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;pri&quot; type=&quot;button&quot; id=&quot;addp&quot;&gt;Add product&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;cancelAdd&quot;&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27; : &#x27;&#x27;;
+  const list = products.slice().sort((a, b) =&gt; (b.createdAt || &quot;&quot;).localeCompare(a.createdAt || &quot;&quot;));
+  return &#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; id=&quot;showAdd&quot; style=&quot;width:100%;margin-bottom:12px&quot;&#x27; + (adding ? &quot; hidden&quot; : &quot;&quot;) + &#x27;&gt;+ Add product&lt;/button&gt;&#x27; + form +
+    &#x27;&lt;div class=&quot;stack&quot;&gt;&#x27; + list.map(p =&gt; { const k = esc(p.id), n = (p.images || []).length; return &#x27;&lt;article class=&quot;card&quot;&gt;&lt;div class=&quot;prow&quot;&gt;&#x27; + thumb(p) +
+      &#x27;&lt;div style=&quot;flex:1;min-width:0&quot;&gt;&lt;label for=&quot;n-&#x27; + k + &#x27;&quot;&gt;Name&lt;/label&gt;&lt;input id=&quot;n-&#x27; + k + &#x27;&quot; value=&quot;&#x27; + esc(p.name) + &#x27;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;grid3&quot;&gt;&lt;div&gt;&lt;label for=&quot;u-&#x27; + k + &#x27;&quot;&gt;Pack size&lt;/label&gt;&lt;input id=&quot;u-&#x27; + k + &#x27;&quot; value=&quot;&#x27; + esc(p.unit || &quot;&quot;) + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;label for=&quot;pr-&#x27; + k + &#x27;&quot;&gt;Price (৳)&lt;/label&gt;&lt;input id=&quot;pr-&#x27; + k + &#x27;&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; value=&quot;&#x27; + p.price + &#x27;&quot;&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;label for=&quot;st-&#x27; + k + &#x27;&quot;&gt;Stock&lt;/label&gt;&lt;input id=&quot;st-&#x27; + k + &#x27;&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;0&quot; value=&quot;&#x27; + p.stock + &#x27;&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;label for=&quot;ds-&#x27; + k + &#x27;&quot;&gt;Description&lt;/label&gt;&lt;textarea id=&quot;ds-&#x27; + k + &#x27;&quot; rows=&quot;2&quot;&gt;&#x27; + esc(p.description) + &#x27;&lt;/textarea&gt;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div&gt;&lt;label&gt;Photos (&#x27; + n + &#x27; of &#x27; + MAXI + &#x27;)&lt;/label&gt;&#x27; + photosHtml(p) + &#x27;&lt;/div&gt;&#x27; +
+      &#x27;&lt;div class=&quot;actions&quot;&gt;&#x27; + (n &lt; MAXI ? &#x27;&lt;label class=&quot;btn&quot; for=&quot;ph-&#x27; + k + &#x27;&quot; style=&quot;margin:0&quot;&gt;Add photos&lt;/label&gt;&lt;input class=&quot;vh&quot; id=&quot;ph-&#x27; + k + &#x27;&quot; type=&quot;file&quot; accept=&quot;image/*&quot; multiple data-photo=&quot;&#x27; + k + &#x27;&quot;&gt;&#x27; : &#x27;&#x27;) +
+      &#x27;&lt;button class=&quot;pri&quot; type=&quot;button&quot; data-save=&quot;&#x27; + k + &#x27;&quot;&gt;Save&lt;/button&gt;&#x27; +
+      &#x27;&lt;button class=&quot;del&quot; type=&quot;button&quot; data-delp=&quot;&#x27; + k + &#x27;&quot; data-twice=&quot;Tap again to delete&quot;&gt;Delete&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;&#x27;; }).join(&quot;&quot;) + &#x27;&lt;/div&gt;&#x27; +
+    (products.length ? &#x27;&#x27; : &#x27;&lt;div class=&quot;empty&quot;&gt;No products yet. Add your first one above.&lt;/div&gt;&#x27;);
+}
+function overviewView(){
+  return &#x27;&lt;div class=&quot;stats&quot;&gt;&lt;div class=&quot;stat&#x27; + (sum.pending ? &quot; attn&quot; : &quot;&quot;) + &#x27;&quot;&gt;&lt;small&gt;Need action&lt;/small&gt;&lt;b&gt;&#x27; + sum.pending + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;Total orders&lt;/small&gt;&lt;b&gt;&#x27; + sum.totalOrders + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;Delivered&lt;/small&gt;&lt;b&gt;&#x27; + sum.delivered + &#x27;&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;Sales (delivered)&lt;/small&gt;&lt;b&gt;&#x27; + tk(sum.sales) + &#x27;&lt;/b&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;Products&lt;/small&gt;&lt;b&gt;&#x27; + sum.products + &#x27;&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;small&gt;Low stock (3 or less)&lt;/small&gt;&lt;b&gt;&#x27; + sum.lowStock + &#x27;&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;&#x27; +
+    &#x27;&lt;div class=&quot;stack&quot; style=&quot;margin-top:16px&quot;&gt;&lt;p class=&quot;hint&quot;&gt;Tip: add this page to your phone home screen from the browser menu to open it like an app.&lt;/p&gt;&#x27; +
+    (DEMO ? &#x27;&lt;p class=&quot;hint&quot;&gt;This preview uses sample data kept in your browser only.&lt;/p&gt;&lt;button class=&quot;del&quot; type=&quot;button&quot; id=&quot;reset&quot; data-twice=&quot;Tap again to reset&quot;&gt;Reset sample data&lt;/button&gt;&#x27; : &#x27;&#x27;) +
+    &#x27;&lt;button type=&quot;button&quot; id=&quot;logout&quot;&gt;Log out&lt;/button&gt;&lt;/div&gt;&#x27;;
+}
+function render(){
+  if (!sum) return;
+  const body = tab === &quot;orders&quot; ? ordersView() : tab === &quot;products&quot; ? productsView() : overviewView();
+  const nb = (id, label) =&gt; &#x27;&lt;button type=&quot;button&quot; data-tab=&quot;&#x27; + id + &#x27;&quot;&#x27; + (tab === id ? &#x27; aria-current=&quot;page&quot;&#x27; : &quot;&quot;) + &#x27;&gt;&#x27; + label + (id === &quot;orders&quot; &amp;&amp; sum.pending ? &#x27;&lt;span class=&quot;badge&quot;&gt;&#x27; + sum.pending + &#x27;&lt;/span&gt;&#x27; : &quot;&quot;) + &#x27;&lt;/button&gt;&#x27;;
+  app.innerHTML = &#x27;&lt;header&gt;&lt;h1&gt;Oris&lt;span&gt;.com&lt;/span&gt; Admin&lt;/h1&gt;&lt;/header&gt;&#x27; + (DEMO &amp;&amp; api.persistent &amp;&amp; !api.persistent() ? &#x27;&lt;div class=&quot;warn&quot; style=&quot;margin-bottom:12px&quot;&gt;This browser blocks storage, so changes here are lost when you close the page.&lt;/div&gt;&#x27; : &#x27;&#x27;) +
+    (notice ? &#x27;&lt;div class=&quot;msg err&quot; style=&quot;margin-bottom:12px&quot;&gt;&#x27; + esc(notice) + &#x27;&lt;/div&gt;&#x27; : &#x27;&#x27;) + body +
+    &#x27;&lt;nav&gt;&lt;div&gt;&#x27; + nb(&quot;orders&quot;, &quot;Orders&quot;) + nb(&quot;products&quot;, &quot;Products&quot;) + nb(&quot;overview&quot;, &quot;Overview&quot;) + &#x27;&lt;/div&gt;&lt;/nav&gt;&#x27;;
+}
+
+/* ---- events ---- */
+const armed = new WeakSet();
+document.addEventListener(&quot;click&quot;, e =&gt; {
+  const t = e.target.closest(&quot;button&quot;); if (!t) return;
+  if (t.dataset.twice &amp;&amp; !armed.has(t)) {
+    armed.add(t); const old = t.textContent; t.textContent = t.dataset.twice; t.classList.add(&quot;armed&quot;);
+    setTimeout(() =&gt; { armed.delete(t); if (t.isConnected) { t.textContent = old; t.classList.remove(&quot;armed&quot;); } }, 4000); return;
+  }
+  if (t.id === &quot;login&quot;) return doLogin();
+  if (t.dataset.tab) { tab = t.dataset.tab; mem.set(&quot;arise-admin-tab&quot;, tab); notice = &quot;&quot;; render(); return window.scrollTo(0, 0); }
+  if (t.dataset.filter) { filter = t.dataset.filter; return render(); }
+  if (t.dataset.st) return act(() =&gt; api.setStatus(t.dataset.id, t.dataset.st), &quot;Order updated: &quot; + t.dataset.st);
+  if (t.dataset.copy) { const v = t.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() =&gt; { t.textContent = &quot;Copied&quot;; }, () =&gt; { t.textContent = &quot;Select and copy&quot;; }); return; }
+  if (t.id === &quot;showAdd&quot;) { adding = true; pendingImages = []; draft = {}; return render(); }
+  if (t.id === &quot;cancelAdd&quot;) { adding = false; pendingImages = []; draft = {}; return render(); }
+  if (t.dataset.rmpending !== undefined) { pendingImages.splice(Number(t.dataset.rmpending), 1); return render(); }
+  if (t.id === &quot;addp&quot;) return act(async () =&gt; {
+    await api.saveProduct(null, { name: $(&quot;#an&quot;).value, unit: $(&quot;#au&quot;).value, price: $(&quot;#ap&quot;).value, stock: $(&quot;#as&quot;).value, description: $(&quot;#ad&quot;).value, addImages: pendingImages });
+    adding = false; pendingImages = []; draft = {};
+  }, &quot;Product added. It is at the top of the list.&quot;, true);
+  if (t.dataset.rmimg) { const p = products.find(x =&gt; x.id === t.dataset.rmimg), u = p &amp;&amp; (p.images || [])[Number(t.dataset.idx)];
+    return act(() =&gt; api.saveProduct(p.id, { removeImages: [u] }), &quot;Photo removed&quot;); }
+  if (t.dataset.cover) { const p = products.find(x =&gt; x.id === t.dataset.cover), u = p &amp;&amp; (p.images || [])[Number(t.dataset.idx)];
+    return act(() =&gt; api.saveProduct(p.id, { coverImage: u }), &quot;Cover photo changed&quot;); }
+  if (t.dataset.save) { const id = t.dataset.save, v = s =&gt; $(&quot;#&quot; + s + &quot;-&quot; + id).value;
+    return act(() =&gt; api.saveProduct(id, { name: v(&quot;n&quot;), unit: v(&quot;u&quot;), price: v(&quot;pr&quot;), stock: v(&quot;st&quot;), description: v(&quot;ds&quot;) }), &quot;Saved&quot;); }
+  if (t.dataset.delp) return act(() =&gt; api.deleteProduct(t.dataset.delp), &quot;Product deleted&quot;);
+  if (t.id === &quot;logout&quot;) return act(async () =&gt; { await api.logout(); }).then(() =&gt; loginView());
+  if (t.id === &quot;reset&quot;) return act(() =&gt; api.reset());
+});
+document.addEventListener(&quot;input&quot;, e =&gt; { if ([&quot;an&quot;, &quot;au&quot;, &quot;ap&quot;, &quot;as&quot;, &quot;ad&quot;].includes(e.target.id)) draft[e.target.id] = e.target.value; });
+document.addEventListener(&quot;keydown&quot;, e =&gt; { if (e.key === &quot;Enter&quot; &amp;&amp; (e.target.id === &quot;lp&quot; || e.target.id === &quot;lu&quot;) &amp;&amp; $(&quot;#login&quot;)) doLogin(); });
+document.addEventListener(&quot;change&quot;, async e =&gt; {
+  const el = e.target;
+  if (el.id === &quot;af&quot;) {
+    const more = await filesToDataUrls(el.files, MAXI - pendingImages.length);
+    pendingImages = pendingImages.concat(more); render(); return;
+  }
+  if (el.dataset.photo) {
+    const id = el.dataset.photo, p = products.find(x =&gt; x.id === id);
+    const more = await filesToDataUrls(el.files, MAXI - ((p &amp;&amp; p.images) || []).length);
+    if (!more.length) return;
+    return act(() =&gt; api.saveProduct(id, { addImages: more }), more.length + (more.length === 1 ? &quot; photo added&quot; : &quot; photos added&quot;));
+  }
+});
+
+window.__arisePing = () =&gt; { if (sum) refresh(); }; // lets a preview page ask this admin to refresh its lists
+(async function boot(){
+  try { const me = await api.me(); if (me.admin) return refresh(); } catch(e) {}
+  loginView();
+})();
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;" title="Admin" hidden></iframe>
+</div>
+<script>
+(function(){
+  window.__arise = window.__arise || {};   // the shop and the admin share their data through this object
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+  function show(name){
+    tabs.forEach(function(t){ t.setAttribute("aria-pressed", String(t.dataset.tab === name)); });
+    ["shop", "admin"].forEach(function(n){ document.getElementById("f-" + n).hidden = n !== name; });
+    try { var w = document.getElementById("f-" + name).contentWindow; if (w && w.__arisePing) w.__arisePing(); } catch(e) {}
+  }
+  tabs.forEach(function(t){ t.addEventListener("click", function(){ show(t.dataset.tab); }); });
+})();
+</script>
